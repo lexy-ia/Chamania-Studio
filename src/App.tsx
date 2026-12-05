@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { LegalModal } from './components/PrivacyModal';
 import { FlipServiceCard } from './components/FlipServiceCard';
 import { ContactDrawer } from './components/ContactDrawer';
+import { ProjectBuilderModal } from './components/ProjectBuilderModal';
 import {
   CHAMANIA_CONTACT,
   PROCESS_STAGES,
@@ -63,6 +64,7 @@ export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -80,6 +82,7 @@ export default function App() {
     >
       <Navbar
         isDark={isDark}
+        onOpenBuilder={() => setBuilderOpen(true)}
         onOpenContact={() => setContactOpen(true)}
         onOpenPrivacy={() => setLegalModal('privacy')}
         onOpenTerms={() => setLegalModal('terms')}
@@ -144,7 +147,7 @@ export default function App() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => setContactOpen(true)}
+                  onClick={() => setBuilderOpen(true)}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#C5A059] bg-[#C5A059] px-6 py-3 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#E5C67E] hover:border-[#E5C67E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
                 >
                   <span>Cotizar mi App</span>
@@ -366,6 +369,11 @@ export default function App() {
         </div>
       </footer>
 
+      <ProjectBuilderModal
+        open={builderOpen}
+        isDark={isDark}
+        onClose={() => setBuilderOpen(false)}
+      />
       <ContactDrawer open={contactOpen} onClose={() => setContactOpen(false)} />
       <LegalModal mode={legalModal} onClose={() => setLegalModal(null)} />
     </div>

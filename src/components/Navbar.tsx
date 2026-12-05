@@ -14,12 +14,19 @@ import { CHAMANIA_CONTACT } from '../config/contact';
 
 interface NavbarProps {
   isDark: boolean;
+  onOpenBuilder: () => void;
   onOpenContact: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
 }
 
-export function Navbar({ isDark, onOpenContact, onOpenPrivacy, onOpenTerms }: NavbarProps) {
+export function Navbar({
+  isDark,
+  onOpenBuilder,
+  onOpenContact,
+  onOpenPrivacy,
+  onOpenTerms,
+}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -56,7 +63,7 @@ export function Navbar({ isDark, onOpenContact, onOpenPrivacy, onOpenTerms }: Na
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={onOpenContact}
+              onClick={onOpenBuilder}
               className="hidden sm:inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[#C5A059] bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#E5C67E] hover:border-[#E5C67E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
             >
               Cotizar mi App
@@ -130,11 +137,21 @@ export function Navbar({ isDark, onOpenContact, onOpenPrivacy, onOpenTerms }: Na
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    onOpenContact();
+                    onOpenBuilder();
                   }}
                   className="flex min-h-[44px] items-center rounded-sm px-3 text-left text-base font-medium text-[#8F6B24] dark:text-[#E5C67E] transition-colors hover:bg-[#F3EFE6] dark:hover:bg-[#161D22]"
                 >
-                  Contacto y Cotización
+                  Cotizador IA y Prototipo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenContact();
+                  }}
+                  className="flex min-h-[44px] items-center rounded-sm px-3 text-left text-base font-medium transition-colors hover:bg-[#F3EFE6] dark:hover:bg-[#161D22]"
+                >
+                  Contacto directo y redes
                 </button>
               </nav>
 

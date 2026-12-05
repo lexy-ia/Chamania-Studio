@@ -1,0 +1,6 @@
+{
+  "name": "Chamania",
+  "description": "Estudio tecnológico especializado en diseñar y desarrollar aplicaciones web y móviles (Android/PWA) a la medida, con agentes de IA especializados o arquitectura 100% offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

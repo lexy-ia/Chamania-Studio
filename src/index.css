@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    letter-spacing: 0.01em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+.chamania-watercolor-canvas {
+  background-color: #faf7f2;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(197, 160, 89, 0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.06) 0%, transparent 62%);
+}
+
+.dark .chamania-watercolor-canvas {
+  background-color: #0d0c10;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(197, 160, 89, 0.11) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 50% at 72% 60%, rgba(30, 41, 72, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.08) 0%, transparent 62%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

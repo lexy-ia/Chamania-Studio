@@ -6,11 +6,14 @@ import {
   Instagram,
   ShieldCheck,
   FileText,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { CHAMANIA_CONTACT } from '../config/contact';
 
 interface NavbarProps {
   isDark: boolean;
+  onToggleTheme: () => void;
   onOpenContact: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
@@ -18,6 +21,7 @@ interface NavbarProps {
 
 export function Navbar({
   isDark,
+  onToggleTheme,
   onOpenContact,
   onOpenPrivacy,
   onOpenTerms,
@@ -35,40 +39,61 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-white/92 backdrop-blur-md dark:bg-[#0D0C10]/92">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-          {/* Brand Logo + Wordmark */}
-          <a
-            href="#inicio"
-            className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
-          >
-            <span className="h-9 w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
-              <img
-                src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
-                alt="Emblema Chamania"
-                className="h-full w-full scale-[1.08] object-cover"
-              />
-            </span>
-            <span className="font-serif text-xl font-semibold tracking-[0.22em] text-[#1C1917] dark:text-[#F5EFE6]">
-              {CHAMANIA_CONTACT.brandName}
-            </span>
-          </a>
-
-          {/* Primary CTA + Minimal MENÚ trigger */}
-          <div className="flex items-center gap-4 shrink-0">
+      <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-white/94 backdrop-blur-md dark:bg-[#0D0C10]/94">
+        <div className="mx-auto max-w-6xl px-4 pt-3 pb-1.5 sm:px-6 lg:px-8">
+          {/* Top Row: [Logo] CHAMANIA | Ingeniería de la intención + Symbol-only theme toggle */}
+          <div className="flex items-center justify-between gap-3">
             <a
-              href="#pruebalo"
-              className="hidden sm:inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#C5A059]/70 bg-[#C5A059]/12 px-5 py-2 text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#C5A059] hover:text-[#0D0C10] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+              href="#inicio"
+              className="flex min-w-0 items-center gap-2.5 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
             >
-              Crear mi Portal con IA
+              <span className="h-9 w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
+                <img
+                  src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
+                  alt="Emblema Chamania"
+                  className="h-full w-full scale-[1.08] object-cover"
+                />
+              </span>
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span className="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6] whitespace-nowrap">
+                  {CHAMANIA_CONTACT.brandName}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-sm font-light text-[#C5A059]/75 select-none"
+                >
+                  |
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-[#9A6B26] dark:text-[#C5A059] truncate">
+                  {CHAMANIA_CONTACT.headerSubtitle}
+                </span>
+              </span>
             </a>
 
+            {/* Symbol-only Light / Obsidian toggle (no text label) */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
+              title={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+            >
+              {isDark ? (
+                <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {/* Second Compact Row: MENÚ aligned directly under the logo on the left */}
+          <div className="mt-0.5 flex items-center">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="Abrir menú completo"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2.5 px-2 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[40px] items-center gap-2.5 pr-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
                 <line x1="0" y1="2" x2="20" y2="2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -155,6 +180,18 @@ export function Navbar({
                   Legal y Privacidad
                 </p>
                 <div className="mt-2 flex flex-col gap-1">
+                  <a
+                    href={CHAMANIA_CONTACT.studioPrivacyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-md px-3 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <ShieldCheck className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
+                      <span>Privacidad · Chamania Studio</span>
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5 text-[#5A5247] dark:text-[#B6AFA4]" aria-hidden="true" />
+                  </a>
                   <button
                     type="button"
                     onClick={() => {
@@ -163,18 +200,9 @@ export function Navbar({
                     }}
                     className="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-left text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5"
                   >
-                    <ShieldCheck className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
-                    <span>Aviso de Privacidad</span>
+                    <ShieldCheck className="h-4 w-4 text-[#9A6B26] dark:text-[#C5A059]" aria-hidden="true" />
+                    <span>Privacidad · Smart Sanctuary</span>
                   </button>
-                  <a
-                    href={CHAMANIA_CONTACT.privacyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm text-[#5A5247] dark:text-[#B6AFA4] transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-                  >
-                    <span>Documento /privacidad.html</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
                   <button
                     type="button"
                     onClick={() => {

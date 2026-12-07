@@ -4,8 +4,9 @@
 
 export const CHAMANIA_CONTACT = {
   brandName: 'CHAMANIA',
+  headerSubtitle: 'Ingeniería de la intención',
   caseStudyName: 'Chamania · Smart Sanctuary',
-  tagline: 'Ingeniería de Software con IA y CoDi',
+  tagline: 'Diseña el portal digital que tu negocio necesita',
   email: 'alexandra.soto.sto@gmail.com',
   supportEmail: 'alexandra.soto.sto@gmail.com',
   instagramHandle: '@chamania.studio',
@@ -14,6 +15,7 @@ export const CHAMANIA_CONTACT = {
   facebookUrl: 'https://facebook.com/chamaniastudio',
   googlePlayUrl: 'https://play.google.com/store/apps',
   privacyUrl: './privacidad.html',
+  studioPrivacyUrl: './privacidad-studio.html',
   legalUpdatedAt: 'Diciembre 2026',
   logoDark: './assets/aistudio/1_0ec1daff.png',
   logoLight: './assets/aistudio/2_cd6ba977.png',
@@ -165,23 +167,23 @@ export const INDUSTRY_PRESETS: IndustryPreset[] = [
 
 export const SANCTUARY_HIGHLIGHTS = [
   {
-    title: '16 Santuarios ilustrados',
+    title: '18 Santuarios ilustrados',
     detail:
-      'Espacios temáticos como Blue Bird, Diario de Sueños, Meditación o Rituales de Autocuidado.',
+      'Espacios como Blue Bird, Carta del Día, Diario de Sueños y Meditación diseñados para acompañar tus emociones y claridad diaria.',
   },
   {
-    title: 'Diarios con candado local',
+    title: 'Espiritualidad tolteca cotidiana',
     detail:
-      'Registros privados protegidos con contraseña en el dispositivo, sin subir datos a internet.',
+      'Guía simbólica, intención del día y reflexiones prácticas que unen introspección ancestral con hábitos de enfoque real.',
   },
   {
-    title: 'Hábitos y audio de calma',
+    title: 'Gestión emocional y productividad',
     detail:
-      'Seguimiento diario de rutinas y paisajes sonoros operativos incluso sin conexión.',
+      'Rituales de autocuidado, paisajes sonoros y seguimiento de metas diarias disponibles en todo momento, incluso sin conexión.',
   },
   {
-    title: 'Respaldo JSON del usuario',
+    title: 'Privacidad absoluta sin cuentas',
     detail:
-      'Sin cuentas obligatorias, sin publicidad y con exportación manual bajo control total del usuario.',
+      'Diarios protegidos con candado local y respaldo manual en JSON bajo tu control total, sin nube ni publicidad.',
   },
 ];

@@ -607,15 +607,15 @@ export function LivePortalStudio() {
       </div>
 
       {/* Step Indicator Strip */}
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+      <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
         <span className={activeStep === 1 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           1. Entrevista Lexy_IA (6 preguntas)
         </span>
-        <span aria-hidden="true" className="text-[#C5A059]">·</span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
         <span className={activeStep === 2 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           2. Activación CoDi ($1.00 MXN vía Pey)
         </span>
-        <span aria-hidden="true" className="text-[#C5A059]">·</span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
         <span className={activeStep === 3 ? 'font-semibold text-[#1A756D] dark:text-[#48CFCB]' : ''}>
           3. Estudio de Entrega Chamania
         </span>
@@ -643,7 +643,10 @@ export function LivePortalStudio() {
       </div>
 
       {/* PASO 1: ENTREVISTA DE 6 PREGUNTAS CON LEXY_IA */}
-      <div className="mt-6 rounded-lg border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-5 sm:p-7">
+      <div
+        id="lexy-chat-box"
+        className="mt-6 scroll-mt-24 rounded-lg border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-4 sm:p-7"
+      >
         <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3">
           <p className="font-serif text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
             Lexy_IA · Consultora de Arquitectura Chamania
@@ -709,6 +712,7 @@ export function LivePortalStudio() {
                 className="flex flex-col gap-2.5 sm:flex-row"
               >
                 <input
+                  id="lexy-answer-input"
                   type="text"
                   value={answerInput}
                   onChange={(e) => setAnswerInput(e.target.value)}
@@ -790,6 +794,21 @@ export function LivePortalStudio() {
             <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
               {quoteData.quote.executiveSummary}
             </p>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#C5A059]/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+              ¿Quieres platicar directamente para concretar alcances, tiempos y arranque?
+            </p>
+            <a
+              href={buildWhatsappHandoffUrl(quoteData)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-5 py-2 text-xs sm:text-sm font-semibold text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10]"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Platicar por WhatsApp</span>
+            </a>
           </div>
         </div>
       )}
@@ -920,12 +939,12 @@ export function LivePortalStudio() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <a
                 href={buildWhatsappHandoffUrl(quoteData)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Solicitar arranque formal por WhatsApp</span>
@@ -934,7 +953,7 @@ export function LivePortalStudio() {
               <button
                 type="button"
                 onClick={() => void handleSharePortal()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-4 py-2 text-xs sm:text-sm font-medium text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10]"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-4 py-2 text-xs sm:text-sm font-medium text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10]"
               >
                 {copiedShare ? (
                   <>
@@ -952,7 +971,7 @@ export function LivePortalStudio() {
               <button
                 type="button"
                 onClick={handleDownloadHtml}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#C5A059]/45 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059]/45 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Descargar código listo (.html)</span>
@@ -979,11 +998,11 @@ export function LivePortalStudio() {
 
           {/* Delivery Tabs */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex rounded-md border border-[#C5A059]/30 bg-[#FAF8F3] dark:bg-[#0D0C10] p-1">
+            <div className="inline-flex w-full sm:w-auto rounded-md border border-[#C5A059]/30 bg-[#FAF8F3] dark:bg-[#0D0C10] p-1">
               <button
                 type="button"
                 onClick={() => setActiveLabTab('mockup')}
-                className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[44px] flex-1 sm:flex-initial rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   activeLabTab === 'mockup'
                     ? 'bg-[#C5A059] text-[#0D0C10]'
                     : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
@@ -994,13 +1013,13 @@ export function LivePortalStudio() {
               <button
                 type="button"
                 onClick={() => setActiveLabTab('agent')}
-                className={`min-h-[44px] inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[44px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   activeLabTab === 'agent'
                     ? 'bg-[#C5A059] text-[#0D0C10]'
                     : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
                 }`}
               >
-                <Bot className="h-4 w-4" aria-hidden="true" />
+                <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Probar tu Agente de IA</span>
               </button>
             </div>
@@ -1279,7 +1298,7 @@ export function LivePortalStudio() {
                       e.preventDefault();
                       void sendAgentMessage(agentInput);
                     }}
-                    className="mt-3 flex gap-2.5"
+                    className="mt-3 flex flex-col gap-2.5 sm:flex-row"
                   >
                     <input
                       type="text"
@@ -1291,7 +1310,7 @@ export function LivePortalStudio() {
                     <button
                       type="submit"
                       disabled={agentLoading}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
                     >
                       <span>Probar</span>
                       <Send className="h-4 w-4" aria-hidden="true" />

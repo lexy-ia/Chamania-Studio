@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ExternalLink, Sun, Moon, Smartphone, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ExternalLink, Smartphone, ShieldCheck, Bot } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { LegalModal } from './components/PrivacyModal';
 import { ContactDrawer } from './components/ContactDrawer';
@@ -64,6 +64,17 @@ export default function App() {
     setSharedPortal(null);
   };
 
+  const handleOpenLexyChat = () => {
+    const chatBox = document.getElementById('lexy-chat-box');
+    if (chatBox) {
+      chatBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    window.setTimeout(() => {
+      const input = document.getElementById('lexy-answer-input') as HTMLInputElement | null;
+      input?.focus({ preventScroll: true });
+    }, 350);
+  };
+
   if (sharedPortal) {
     return <SharedPortalView config={sharedPortal} onExit={handleExitSharedPortal} />;
   }
@@ -75,6 +86,7 @@ export default function App() {
     >
       <Navbar
         isDark={isDark}
+        onToggleTheme={() => setIsDark((prev) => !prev)}
         onOpenContact={() => setContactOpen(true)}
         onOpenPrivacy={() => setLegalModal('privacy')}
         onOpenTerms={() => setLegalModal('terms')}
@@ -82,37 +94,11 @@ export default function App() {
 
       <main>
         {/* 1. HERO CON ALINEACIÓN ESTRICTA SOBRE EJE IZQUIERDO + CONSOLA DE FLUJO 4:5 */}
-        <section className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pt-14">
-          <div className="mb-10 flex items-center justify-between gap-4 border-b border-[#C5A059]/20 pb-3">
-            <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
-              Ingeniería de Software · Portales Web, Apps y Agentes de IA con CoDi
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setIsDark((prev) => !prev)}
-              aria-label={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
-              title={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 shrink-0"
-            >
-              {isDark ? (
-                <>
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Versión luz</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Versión obsidiana</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left Vertical Axis: Logo badge -> H1 (max 3 lines, max-w-xl) -> Description -> Buttons */}
+        <section className="mx-auto max-w-6xl px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pt-14">
+          <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center">
+            {/* Left Vertical Axis: Logo badge -> Tagline -> H1 -> Description -> Buttons */}
             <div className="flex flex-col items-start lg:col-span-7">
-              <div className="mb-6 flex items-center gap-3.5">
+              <div className="mb-5 flex items-center gap-3.5">
                 <div className="h-12 w-12 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
                   <img
                     src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
@@ -120,45 +106,45 @@ export default function App() {
                     className="h-full w-full scale-[1.08] object-cover"
                   />
                 </div>
-                <p className="font-serif text-lg italic text-[#9A6B26] dark:text-[#E5C67E]">
+                <p className="font-serif text-lg sm:text-xl italic text-[#9A6B26] dark:text-[#E5C67E]">
                   {CHAMANIA_CONTACT.tagline}
                 </p>
               </div>
 
               <h1
-                className="max-w-xl font-serif font-semibold tracking-tight text-[#1C1917] dark:text-[#F5EFE6]"
-                style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.35rem)', lineHeight: 1.08 }}
+                className="max-w-xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
+                style={{ fontSize: 'clamp(2.1rem, 3.8vw, 3.3rem)', lineHeight: 1.08 }}
               >
-                Lanza el portal web y asistente con IA de tu negocio en 3 minutos.
+                Tu portal web y asistente inteligente, listos en minutos.
               </h1>
 
               <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
-                Responde 6 preguntas sobre tu empresa, activa tu prototipo con un anticipo simbólico
-                de $1.00 MXN vía CoDi sin comisiones y obtén al instante tu micro-sitio funcional
-                listo para compartir y descargar.
+                Responde algunas preguntas sobre tu empresa, activa tu cotización y con un anticipo
+                simbólico de $1.00 MXN vía CoDi sin comisiones, obtén al instante el prototipo de tu
+                sitio listo para probar en tiempo real y descargar el código en html.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <a
                   href="#pruebalo"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
                 >
-                  <span>Crear mi Portal con IA</span>
+                  <span>Diseñar mi prototipo</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
 
                 <a
                   href="#case-study"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#C5A059]/45 px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#C5A059] hover:bg-[#C5A059]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-md border border-[#C5A059]/45 px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#C5A059] hover:bg-[#C5A059]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
                 >
-                  Ver Caso Real: Smart Sanctuary
+                  Conocer Smart Sanctuary
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Fixed Aspect Ratio 4:5 Live Flow Console */}
+            {/* Right Column: Live Flow Console (Fixed 4:5 aspect on desktop, fluid height on mobile) */}
             <div className="lg:col-span-5">
-              <div className="mx-auto flex aspect-[4/5] max-h-[460px] w-full flex-col justify-between rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-6 sm:p-7 lg:mx-0">
+              <div className="mx-auto flex min-h-[400px] lg:aspect-[4/5] lg:max-h-[460px] w-full flex-col justify-between rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-5 sm:p-7 lg:mx-0">
                 <div>
                   <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3.5">
                     <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#1A756D] dark:text-[#48CFCB]">
@@ -332,10 +318,10 @@ export default function App() {
         {/* 5. CASO REAL — CHAMANIA · SMART SANCTUARY (TARJETA EDITORIAL MAESTRA 2 COLUMNAS) */}
         <section
           id="case-study"
-          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/70 dark:bg-[#15141B]/55 py-16 sm:py-24"
+          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/70 dark:bg-[#15141B]/55 py-14 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-xl border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-6 sm:p-10 lg:p-12">
+            <div className="rounded-xl border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-5 sm:p-10 lg:p-12">
               <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
                 {/* Columna Izquierda: Marco de dispositivo móvil limpio y estilizado sin doble barra de estado */}
                 <div className="lg:col-span-5 flex flex-col items-center">
@@ -394,9 +380,10 @@ export default function App() {
                       {CHAMANIA_CONTACT.caseStudyName}
                     </h2>
                     <p className="mt-4 text-sm sm:text-base leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
-                      Nuestra primera aplicación propia y muestra real de nuestro estándar de
-                      ingeniería y diseño sensorial. Un espacio de acompañamiento diario con 16
-                      santuarios ilustrados, sin cuentas obligatorias, sin rastreo y sin anuncios.
+                      Un santuario digital de gestión emocional, productividad consciente y
+                      espiritualidad tolteca. Acompaña cada día a través de 18 santuarios ilustrados
+                      para la calma, la reflexión y el enfoque, operando en privacidad total: sin
+                      cuentas obligatorias, sin rastreo y sin anuncios.
                     </p>
 
                     <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 items-stretch">
@@ -444,7 +431,7 @@ export default function App() {
       </main>
 
       {/* 6. FOOTER SOBRIO CON DATOS REALES */}
-      <footer className="border-t border-[#C5A059]/20 bg-white/80 dark:bg-[#0D0C10] py-10">
+      <footer className="border-t border-[#C5A059]/20 bg-white/80 dark:bg-[#0D0C10] pt-10 pb-24 sm:pb-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <div className="flex items-center gap-3">
             <span className="h-8 w-8 overflow-hidden rounded-full border border-[#C5A059]/40 bg-[#0D0C10] shrink-0">
@@ -483,14 +470,35 @@ export default function App() {
               Facebook
             </a>
             <a
-              href={CHAMANIA_CONTACT.privacyUrl}
+              href={CHAMANIA_CONTACT.studioPrivacyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="py-1 text-xs underline underline-offset-4 transition-colors hover:text-[#1A756D] dark:hover:text-[#48CFCB]"
             >
-              Privacidad
+              Privacidad Sitio
+            </a>
+            <a
+              href={CHAMANIA_CONTACT.privacyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-1 text-xs underline underline-offset-4 transition-colors hover:text-[#1A756D] dark:hover:text-[#48CFCB]"
+            >
+              Privacidad App
             </a>
           </div>
         </div>
       </footer>
+
+      {/* Floating Lexy_IA Chat Access Button */}
+      <button
+        type="button"
+        onClick={handleOpenLexyChat}
+        aria-label="Abrir chat con Lexy_IA"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059]/70 bg-white/95 dark:bg-[#15141B]/95 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] shadow-[0_8px_24px_rgba(0,0,0,0.22)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.6)] backdrop-blur-md transition-colors hover:border-[#C5A059] hover:bg-[#FAF8F3] dark:hover:bg-[#1D1B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+      >
+        <Bot className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB] shrink-0" aria-hidden="true" />
+        <span>Lexy_IA</span>
+      </button>
 
       <ContactDrawer open={contactOpen} onClose={() => setContactOpen(false)} />
       <LegalModal mode={legalModal} onClose={() => setLegalModal(null)} />

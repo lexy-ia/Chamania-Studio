@@ -1,10 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   X,
-  MessageCircle,
   Mail,
   Instagram,
-  Sparkles,
   ExternalLink,
   Send,
   CheckCircle2,
@@ -20,11 +18,9 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [projectNeed, setProjectNeed] = useState('');
-  const [channel, setChannel] = useState<'whatsapp' | 'email'>('whatsapp');
   const [formError, setFormError] = useState('');
   const [preparedLink, setPreparedLink] = useState<{
     href: string;
-    channelLabel: string;
     summary: string;
   } | null>(null);
 
@@ -53,27 +49,14 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
 
     setFormError('');
     const messageText = `Hola Chamania, soy ${cleanName} (${cleanBrand}). Me gustaría cotizar una app: ${cleanNeed}`;
-
-    if (channel === 'whatsapp') {
-      const waHref = `https://wa.me/${CHAMANIA_CONTACT.whatsappNumber}?text=${encodeURIComponent(
-        messageText,
-      )}`;
-      setPreparedLink({
-        href: waHref,
-        channelLabel: 'Abrir mensaje en WhatsApp',
-        summary: `Mensaje listo para ${CHAMANIA_CONTACT.whatsappDisplay}.`,
-      });
-    } else {
-      const subject = `Cotización de App — ${cleanBrand}`;
-      const mailHref = `mailto:${CHAMANIA_CONTACT.email}?subject=${encodeURIComponent(
-        subject,
-      )}&body=${encodeURIComponent(messageText)}`;
-      setPreparedLink({
-        href: mailHref,
-        channelLabel: 'Abrir borrador en Correo',
-        summary: `Correo listo para ${CHAMANIA_CONTACT.email}.`,
-      });
-    }
+    const subject = `Cotización de App — ${cleanBrand}`;
+    const mailHref = `mailto:${CHAMANIA_CONTACT.email}?subject=${encodeURIComponent(
+      subject,
+    )}&body=${encodeURIComponent(messageText)}`;
+    setPreparedLink({
+      href: mailHref,
+      summary: `Borrador listo para enviarse a ${CHAMANIA_CONTACT.email}.`,
+    });
   };
 
   return (
@@ -95,7 +78,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
             </p>
             <h2
               id="contact-drawer-title"
-              className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#18161C] dark:text-[#F5EFE6]"
+              className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#18161C] dark:text-[#F5EFE6]"
             >
               Contacto directo
             </h2>
@@ -111,26 +94,13 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Direct Channels */}
+          {/* Direct Channels (Official email, Instagram & Facebook only) */}
           <div className="lg:col-span-5">
-            <p className="text-sm leading-relaxed text-[#524B42] dark:text-[#B6AFA4]">
-              Escríbenos directamente por el canal que prefieras.
+            <p className="text-sm leading-relaxed text-justify hyphens-auto text-[#524B42] dark:text-[#B6AFA4]">
+              Escríbenos directamente a nuestro correo oficial o visita las redes verificadas de Chamania Studio.
             </p>
 
             <div className="mt-4 divide-y divide-[#C5A059]/20 border-t border-b border-[#C5A059]/20">
-              <a
-                href={`https://wa.me/${CHAMANIA_CONTACT.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-[#8F6B24] dark:hover:text-[#E5C67E]"
-              >
-                <span className="flex items-center gap-2.5 text-[#4A443C] dark:text-[#D8D1C7]">
-                  <MessageCircle className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
-                  <span>WhatsApp</span>
-                </span>
-                <span className="font-medium tabular-nums">{CHAMANIA_CONTACT.whatsappDisplay}</span>
-              </a>
-
               <a
                 href={`mailto:${CHAMANIA_CONTACT.email}`}
                 className="flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-[#8F6B24] dark:hover:text-[#E5C67E]"
@@ -139,7 +109,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
                   <Mail className="h-4 w-4 text-[#8F6B24] dark:text-[#C5A059]" aria-hidden="true" />
                   <span>Correo</span>
                 </span>
-                <span className="font-medium">{CHAMANIA_CONTACT.email}</span>
+                <span className="font-medium truncate">{CHAMANIA_CONTACT.email}</span>
               </a>
 
               <a
@@ -156,26 +126,13 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
               </a>
 
               <a
-                href={CHAMANIA_CONTACT.tiktokUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-[#8F6B24] dark:hover:text-[#E5C67E]"
-              >
-                <span className="flex items-center gap-2.5 text-[#4A443C] dark:text-[#D8D1C7]">
-                  <Sparkles className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
-                  <span>TikTok</span>
-                </span>
-                <span className="font-medium">{CHAMANIA_CONTACT.tiktokHandle}</span>
-              </a>
-
-              <a
                 href={CHAMANIA_CONTACT.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-[#8F6B24] dark:hover:text-[#E5C67E]"
               >
                 <span className="flex items-center gap-2.5 text-[#4A443C] dark:text-[#D8D1C7]">
-                  <ExternalLink className="h-4 w-4 text-[#8F6B24] dark:text-[#C5A059]" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
                   <span>Facebook</span>
                 </span>
                 <span className="font-medium">{CHAMANIA_CONTACT.facebookName}</span>
@@ -183,7 +140,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
             </div>
           </div>
 
-          {/* Quick Quote Form */}
+          {/* Quick Email Composer */}
           <form onSubmit={handleContactSubmit} noValidate className="lg:col-span-7 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -237,38 +194,13 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex rounded-sm border border-[#C5A059]/30 bg-white dark:bg-[#0D0C10] p-1">
-                <button
-                  type="button"
-                  onClick={() => setChannel('whatsapp')}
-                  className={`min-h-[40px] rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    channel === 'whatsapp'
-                      ? 'bg-[#C5A059] text-[#0D0C10]'
-                      : 'text-[#524B42] dark:text-[#B6AFA4]'
-                  }`}
-                >
-                  WhatsApp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChannel('email')}
-                  className={`min-h-[40px] rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    channel === 'email'
-                      ? 'bg-[#C5A059] text-[#0D0C10]'
-                      : 'text-[#524B42] dark:text-[#B6AFA4]'
-                  }`}
-                >
-                  Correo
-                </button>
-              </div>
-
+            <div className="flex justify-end">
               <button
                 type="submit"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] transition-colors hover:bg-[#E5C67E]"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>{channel === 'whatsapp' ? 'Preparar WhatsApp' : 'Preparar Correo'}</span>
+                <span>Preparar Correo</span>
               </button>
             </div>
 
@@ -292,11 +224,9 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
                     <p className="text-sm font-medium">{preparedLink.summary}</p>
                     <a
                       href={preparedLink.href}
-                      target={channel === 'whatsapp' ? '_blank' : undefined}
-                      rel={channel === 'whatsapp' ? 'noopener noreferrer' : undefined}
                       className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-sm bg-[#1A756D] dark:bg-[#48CFCB] px-4 py-2 text-sm font-semibold text-white dark:text-[#0D0C10]"
                     >
-                      <span>{preparedLink.channelLabel}</span>
+                      <span>Abrir borrador en Correo</span>
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>

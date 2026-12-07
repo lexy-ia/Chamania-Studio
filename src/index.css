@@ -27,20 +27,28 @@
 }
 
 .chamania-watercolor-canvas {
-  background-color: #faf7f2;
+  background-color: #faf8f3;
   background-image:
-    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.08) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(197, 160, 89, 0.1) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.06) 0%, transparent 62%);
+    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.06) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(154, 107, 38, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.05) 0%, transparent 62%);
 }
 
 .dark .chamania-watercolor-canvas {
-  background-color: #0d0c10;
+  background-color: #0d0c0e;
   background-image:
-    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(197, 160, 89, 0.11) 0%, transparent 60%),
-    radial-gradient(ellipse 65% 50% at 72% 60%, rgba(30, 41, 72, 0.22) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.08) 0%, transparent 62%);
+    radial-gradient(ellipse 68% 48% at 14% 12%, rgba(42, 157, 143, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 44% at 86% 18%, rgba(197, 160, 89, 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 50% at 72% 60%, rgba(24, 23, 38, 0.45) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 42% at 18% 82%, rgba(72, 207, 203, 0.06) 0%, transparent 62%);
+}
+
+.chamania-medallion-surface {
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f6f1e6 74%, #efe7d6 100%);
+}
+
+.dark .chamania-medallion-surface {
+  background: radial-gradient(circle at 50% 42%, #1a1829 0%, #111018 74%, #0c0b10 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

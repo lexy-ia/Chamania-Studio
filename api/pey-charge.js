@@ -4,9 +4,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { phone, amount = 1, folio } = req.body;
+    const rawPhone = req.body?.phoneNumber ?? req.body?.phone ?? '';
+    const cleanPhone = String(rawPhone).replace(/\D/g, '');
+    const folio = String(req.body?.folio ?? '').trim();
 
-    if (!phone || phone.length !== 10 || !folio) {
+    if (!/^\d{10}$/.test(cleanPhone) || !/^[A-Z0-9-]{4,32}$/i.test(folio)) {
       return res.status(400).json({ error: 'Teléfono a 10 dígitos y folio requeridos' });
     }
 
@@ -17,10 +19,11 @@ export default async function handler(req, res) {
         'Authorization': `Bearer ${process.env.PEY_API_KEY}`,
       },
       body: JSON.stringify({
-        phoneNumber: phone,
-        amount: Number(amount),
+        phoneNumber: cleanPhone,
+        amount: 1,
         concept: `Anticipo Chamania ${folio}`,
-        reference: folio.replace(/[^a-zA-Z0-9]/g, '').slice(0, 7),
+        numRef: folio.replace(/[^0-9]/g, '').slice(0, 7) || undefined,
+        metadata: { folio },
       }),
     });
 

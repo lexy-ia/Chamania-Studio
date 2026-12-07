@@ -15,8 +15,11 @@ const PROTOTYPE_ACTIVATION_AMOUNT_MXN = 1;
 interface QuoteRecord {
   folio: string;
   businessName: string;
-  businessService: string;
+  mainProblem: string;
   solutionType: string;
+  visualStyle: string;
+  brandTone: string;
+  priorityFeature: string;
   quote: {
     recommendedArchitecture: string;
     estimatedTimeline: string;
@@ -33,6 +36,8 @@ interface QuoteRecord {
     navItems: string[];
     features: Array<{ title: string; description: string }>;
     ctaLabel: string;
+    codiServiceLabel: string;
+    codiSampleAmountMxn: string;
     statLabel: string;
     statValue: string;
   };
@@ -51,12 +56,15 @@ interface PaymentRecord {
   amount: number;
   status: 'PENDING' | 'PAID' | 'FAILED';
   transactionId: string | null;
-  mode: 'live' | 'dev';
+  mode: 'live' | 'demo';
   paidAt: number | null;
 }
 
+const MAX_DEMO_AGENT_MESSAGES = 10;
+
 const quoteStore = new Map<string, QuoteRecord>();
 const paymentStore = new Map<string, PaymentRecord>();
+const agentUsageStore = new Map<string, number>();
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -136,7 +144,7 @@ function handleGeminiError(err: unknown, res: Response) {
   if (message === 'GEMINI_API_KEY_MISSING') {
     return res.status(503).json({
       error:
-        'Falta configurar GEMINI_API_KEY en Settings > Secrets para generar cotizaciones con Lexy_IA.',
+        'Falta configurar GEMINI_API_KEY en Settings > Secrets para generar propuestas con Lexy_IA.',
     });
   }
   const statusMatch = message.match(/\b(400|403|404|429)\b/);
@@ -164,40 +172,50 @@ async function createServer() {
   );
 
   // --------------------------------------------------------------------------
-  // 1. GENERACIÓN DE COTIZACIÓN Y PROTOTIPO CON GEMINI (Lexy_IA)
+  // 1. ENTREVISTA DE 6 PREGUNTAS -> PROPUESTA + PORTAL + AGENTE IA (GEMINI)
   // --------------------------------------------------------------------------
   app.post('/api/generate-quote', async (req: Request, res: Response) => {
     try {
-      const businessName = sanitizeText(req.body?.businessName, 120);
-      const businessService = sanitizeText(req.body?.businessService, 300);
+      const businessName = sanitizeText(req.body?.businessName, 140);
+      const mainProblem = sanitizeText(req.body?.mainProblem ?? req.body?.businessService, 320);
       const solutionType = sanitizeText(req.body?.solutionType, 100);
+      const visualStyle = sanitizeText(req.body?.visualStyle, 140) || 'Editorial limpio y moderno';
+      const brandTone = sanitizeText(req.body?.brandTone, 120) || 'Profesional, claro y cercano';
+      const priorityFeature =
+        sanitizeText(req.body?.priorityFeature, 500) || 'Cobros CoDi y agenda directa';
 
-      if (!businessName || !businessService || !solutionType) {
+      if (!businessName || !mainProblem || !solutionType) {
         return res.status(400).json({
-          error: 'Completa el nombre del negocio, el servicio que ofrece y la solución deseada.',
+          error: 'Completa las respuestas requeridas para generar tu propuesta.',
         });
       }
 
       const ai = getGeminiClient();
-      const folio = `CHM-${Date.now().toString(36).toUpperCase().slice(-5)}${crypto
-        .randomBytes(1)
-        .toString('hex')
-        .toUpperCase()}`;
+      const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+      const folio = `CHM-2026-${suffix}`;
 
-      const prompt = `Eres Lexy_IA, consultora técnica senior de Chamania Studio (estudio especializado en apps web, Android/PWA y agentes de IA a la medida, con estética editorial sobria y enfoque humano).
+      const prompt = `Eres Lexy_IA, arquitecta de soluciones B2B de Chamania Studio (ingeniería de portales web, apps Android/PWA, agentes de IA y cobros CoDi sin comisiones en México).
 
-Datos del cliente:
-- Negocio o marca: "${businessName}"
-- Producto o servicio que ofrece: "${businessService}"
-- Solución solicitada: "${solutionType}"
+Catálogo oficial de referencia Chamania Studio:
+- "Landing & Cobro CoDi": Desde $8,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
+- "PWA + Agente de IA": Desde $24,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
+- "App Android Nativa": Desde $32,000 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
+- "Complementos Modulares": Desde $5,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
 
-Genera en español claro, objetivo y sin tecnicismos excesivos:
-1. Una propuesta técnica y cotización realista en pesos mexicanos (MXN) acorde a un estudio boutique:
-   - App Web enfocada: rango típico $12,000 a $22,000 MXN (2 a 3 semanas).
-   - App Android / PWA a la medida: rango típico $22,000 a $38,000 MXN (4 a 6 semanas).
-   - App con Agente de IA especializado: rango típico $18,000 a $35,000 MXN (3 a 6 semanas).
-2. Un mockup navegable personalizado para la vista previa de su negocio (títulos claros, 3 funciones clave orientadas a su giro, 1 estadística representativa o capacidad concreta, y colores elegantes en hex).
-3. La configuración de su Agente de IA personalizado para probarlo en vivo (nombre del asistente, saludo inicial amable y 3 preguntas sugeridas reales para un cliente de ese negocio).`;
+Respuestas de la entrevista de 6 preguntas del cliente:
+1. Empresa y giro: "${businessName}"
+2. Problema principal a resolver/automatizar: "${mainProblem}"
+3. Solución elegida: "${solutionType}"
+4. Estilo visual y paleta deseada: "${visualStyle}"
+5. Tono de marca y asistente: "${brandTone}"
+6. Entrenamiento / prioridad operativa (horarios, servicios con precios, preguntas frecuentes o prioridad): "${priorityFeature}"
+
+Genera en español ejecutivo, claro y listo para demo en vivo:
+1. Propuesta Técnica y Cotización realista en MXN coherente con el paquete "${solutionType}", con arquitectura recomendada, tiempo estimado (en semanas) y resumen ejecutivo orientado a retorno de inversión.
+2. Configuración completa de un micro-portal web funcional personalizado para "${businessName}":
+   - Colores primaryColor y accentColor en formato #RRGGBB acordes al estilo "${visualStyle}" (asegura buen contraste).
+   - Titular, subtítulo, 3 elementos de navegación, 3 tarjetas de servicios/beneficios reales (reflejando lo indicado en el punto 6 cuando aplique), botón CTA principal, un concepto concreto de cobro vía CoDi (codiServiceLabel y codiSampleAmountMxn ej. "$450 MXN") y una métrica clave del negocio.
+3. Configuración del Agente de IA del negocio entrenado estrictamente con el tono "${brandTone}" y los datos reales capturados en el punto 6 ("${priorityFeature}"). Incluye 3 preguntas sugeridas relevantes para probar ese entrenamiento.`;
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
@@ -237,6 +255,8 @@ Genera en español claro, objetivo y sin tecnicismos excesivos:
                     },
                   },
                   ctaLabel: { type: Type.STRING },
+                  codiServiceLabel: { type: Type.STRING },
+                  codiSampleAmountMxn: { type: Type.STRING },
                   statLabel: { type: Type.STRING },
                   statValue: { type: Type.STRING },
                 },
@@ -250,6 +270,8 @@ Genera en español claro, objetivo y sin tecnicismos excesivos:
                   'navItems',
                   'features',
                   'ctaLabel',
+                  'codiServiceLabel',
+                  'codiSampleAmountMxn',
                   'statLabel',
                   'statValue',
                 ],
@@ -285,59 +307,66 @@ Genera en español claro, objetivo y sin tecnicismos excesivos:
       const record: QuoteRecord = {
         folio,
         businessName,
-        businessService,
+        mainProblem,
         solutionType,
+        visualStyle,
+        brandTone,
+        priorityFeature,
         quote: {
           recommendedArchitecture:
             sanitizeText(parsed.recommendedArchitecture, 180) ||
-            `${solutionType} con arquitectura modular a la medida`,
+            `${solutionType} con agente IA y pasarela CoDi vía Pey`,
           estimatedTimeline: sanitizeText(parsed.estimatedTimeline, 80) || '3 a 5 semanas',
           totalInvestmentMxn: sanitizeText(parsed.totalInvestmentMxn, 60) || '$19,500 MXN',
           executiveSummary:
             sanitizeText(parsed.executiveSummary, 500) ||
-            `Solución diseñada para ${businessName} enfocada en ${businessService}.`,
+            `Portal y asistente enfocado en resolver "${mainProblem}" para ${businessName}.`,
         },
         mockup: {
           brandTitle: sanitizeText(parsed.mockup?.brandTitle, 60) || businessName,
-          tagline: sanitizeText(parsed.mockup?.tagline, 100) || businessService,
+          tagline: sanitizeText(parsed.mockup?.tagline, 100) || priorityFeature,
           primaryColor: sanitizeHexColor(parsed.mockup?.primaryColor, '#C5A059'),
           accentColor: sanitizeHexColor(parsed.mockup?.accentColor, '#48CFCB'),
           heroHeadline:
             sanitizeText(parsed.mockup?.heroHeadline, 120) ||
-            `Experiencia digital para ${businessName}`,
-          heroSubheadline: sanitizeText(parsed.mockup?.heroSubheadline, 220) || businessService,
+            `Atención y servicios digitales de ${businessName}`,
+          heroSubheadline: sanitizeText(parsed.mockup?.heroSubheadline, 220) || mainProblem,
           navItems: Array.isArray(parsed.mockup?.navItems)
             ? parsed.mockup.navItems
                 .slice(0, 3)
                 .map((item: unknown) => sanitizeText(item, 24))
                 .filter(Boolean)
-            : ['Inicio', 'Servicios', 'Reservar'],
+            : ['Inicio', 'Servicios', 'Pagar CoDi'],
           features: Array.isArray(parsed.mockup?.features)
             ? parsed.mockup.features.slice(0, 3).map((f: Record<string, unknown>) => ({
                 title: sanitizeText(f?.title, 60) || 'Atención directa',
                 description:
                   sanitizeText(f?.description, 160) ||
-                  'Flujo claro para tus clientes desde el móvil.',
+                  'Flujo ágil para tus clientes desde cualquier dispositivo.',
               }))
             : [],
-          ctaLabel: sanitizeText(parsed.mockup?.ctaLabel, 36) || 'Agendar ahora',
-          statLabel: sanitizeText(parsed.mockup?.statLabel, 48) || 'Disponibilidad',
-          statValue: sanitizeText(parsed.mockup?.statValue, 32) || '24/7',
+          ctaLabel: sanitizeText(parsed.mockup?.ctaLabel, 36) || 'Solicitar servicio',
+          codiServiceLabel:
+            sanitizeText(parsed.mockup?.codiServiceLabel, 70) || `Reserva ${businessName}`,
+          codiSampleAmountMxn:
+            sanitizeText(parsed.mockup?.codiSampleAmountMxn, 24) || '$500 MXN',
+          statLabel: sanitizeText(parsed.mockup?.statLabel, 48) || 'Tiempo de respuesta',
+          statValue: sanitizeText(parsed.mockup?.statValue, 32) || '< 1 min',
         },
         agentPersona: {
           agentName: sanitizeText(parsed.agentPersona?.agentName, 50) || `Asistente ${businessName}`,
           greeting:
             sanitizeText(parsed.agentPersona?.greeting, 240) ||
-            `Hola, soy el asistente virtual de ${businessName}. ¿En qué te puedo ayudar hoy?`,
+            `Hola, soy el asistente virtual de ${businessName}. ¿En qué puedo ayudarte hoy?`,
           roleInstruction:
-            sanitizeText(parsed.agentPersona?.roleInstruction, 400) ||
-            `Eres el asistente oficial de ${businessName}, dedicado a ${businessService}.`,
+            sanitizeText(parsed.agentPersona?.roleInstruction, 450) ||
+            `Eres el asistente oficial de ${businessName}. Tono: ${brandTone}. Prioridad: ${priorityFeature}.`,
           suggestedQuestions: Array.isArray(parsed.agentPersona?.suggestedQuestions)
             ? parsed.agentPersona.suggestedQuestions
                 .slice(0, 3)
                 .map((q: unknown) => sanitizeText(q, 90))
                 .filter(Boolean)
-            : ['¿Qué servicios ofrecen?', '¿Cuáles son sus horarios?', '¿Cómo agendo una cita?'],
+            : ['¿Qué servicios manejan?', '¿Puedo pagar vía CoDi?', '¿Cómo agendo?'],
         },
         createdAt: Date.now(),
       };
@@ -351,7 +380,7 @@ Genera en español claro, objetivo y sin tecnicismos excesivos:
   });
 
   // --------------------------------------------------------------------------
-  // 2. MINI-CHAT CON EL AGENTE PERSONALIZADO DEL CLIENTE (PASO 3)
+  // 2. MINI-CHAT CON EL AGENTE PERSONALIZADO DEL CLIENTE
   // --------------------------------------------------------------------------
   app.post('/api/agent-chat', async (req: Request, res: Response) => {
     try {
@@ -368,14 +397,32 @@ Genera en español claro, objetivo y sin tecnicismos excesivos:
         });
       }
 
+      const usedCount = agentUsageStore.get(folio) ?? 0;
+      if (usedCount >= MAX_DEMO_AGENT_MESSAGES) {
+        return res.status(429).json({
+          error:
+            'Has alcanzado el límite de 10 mensajes de demostración para este folio. Activa tu versión ilimitada en producción.',
+          usedMessages: MAX_DEMO_AGENT_MESSAGES,
+          remainingMessages: 0,
+          limit: MAX_DEMO_AGENT_MESSAGES,
+          limitReached: true,
+        });
+      }
+
       const quoteRecord = quoteStore.get(folio);
-      const fallbackName = sanitizeText(req.body?.businessName, 100) || 'tu negocio';
-      const fallbackService = sanitizeText(req.body?.businessService, 240) || 'servicios a la medida';
+      const fallbackName = sanitizeText(req.body?.businessName, 100) || 'tu empresa';
+      const fallbackTone = sanitizeText(req.body?.brandTone, 100) || 'profesional y claro';
+      const fallbackPriority =
+        sanitizeText(req.body?.priorityFeature, 400) || 'atención y cobros CoDi';
+
       const systemInstruction = quoteRecord
         ? `${quoteRecord.agentPersona.roleInstruction}
-Negocio: ${quoteRecord.businessName}. Servicio: ${quoteRecord.businessService}.
-Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y útil para un cliente real de este negocio. No inventes precios que no se mencionen; si preguntan costos exactos ofrece agendar o pedir cotización formal.`
-        : `Eres el asistente virtual oficial de ${fallbackName}, especializado en ${fallbackService}. Responde en español amable y conciso (máximo 3 líneas).`;
+Empresa: ${quoteRecord.businessName}.
+Problema que resuelve: ${quoteRecord.mainProblem}.
+Tono de marca: ${quoteRecord.brandTone}.
+Horarios, precios, reglas y prioridad entrenados: ${quoteRecord.priorityFeature}.
+Responde usando fielmente esos horarios, precios y reglas en español claro (máximo 3 a 4 líneas) y útil para un cliente real.`
+        : `Eres el asistente oficial de ${fallbackName}. Tono: ${fallbackTone}. Reglas, horarios y precios: ${fallbackPriority}. Responde en español en máximo 3 líneas.`;
 
       const historyRaw = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
       const historyLines = historyRaw
@@ -401,10 +448,16 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
         },
       });
 
+      const nextCount = usedCount + 1;
+      agentUsageStore.set(folio, nextCount);
+
       return res.json({
         reply:
           response.text?.trim() ||
-          'Con gusto te ayudo con esa información. ¿Deseas agendar o conocer más detalles?',
+          'Con gusto te ayudo. Puedes continuar con tu reserva o pago directo vía CoDi.',
+        usedMessages: nextCount,
+        remainingMessages: Math.max(0, MAX_DEMO_AGENT_MESSAGES - nextCount),
+        limit: MAX_DEMO_AGENT_MESSAGES,
       });
     } catch (err) {
       return handleGeminiError(err, res);
@@ -415,8 +468,9 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
   // 3. COBRO PUSH CODI VÍA API DE PEY (/codi/pn)
   // --------------------------------------------------------------------------
   app.post('/api/pey-charge', async (req: Request, res: Response) => {
-    const phoneNumber = sanitizeText(req.body?.phoneNumber, 15).replace(/\D/g, '');
-    const folio = sanitizeText(req.body?.folio, 32);
+    const rawPhone = req.body?.phoneNumber ?? req.body?.phone;
+    const phoneNumber = sanitizeText(rawPhone, 15).replace(/\D/g, '');
+    const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
 
     if (!/^\d{10}$/.test(phoneNumber)) {
       return res.status(400).json({
@@ -426,33 +480,27 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
 
     if (!/^[A-Z0-9-]{4,32}$/.test(folio)) {
       return res.status(400).json({
-        error: 'Folio de cotización inválido.',
+        error: 'Folio de propuesta inválido.',
       });
     }
 
     const peyApiKey = process.env.PEY_API_KEY?.trim();
 
     if (!peyApiKey) {
-      if (process.env.NODE_ENV === 'production') {
-        return res.status(503).json({
-          error: 'PEY_API_KEY no está configurada en el servidor.',
-        });
-      }
-
-      const devRecord: PaymentRecord = {
+      const demoRecord: PaymentRecord = {
         folio,
         phoneNumber,
         amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
         status: 'PENDING',
         transactionId: null,
-        mode: 'dev',
+        mode: 'demo',
         paidAt: null,
       };
-      paymentStore.set(folio, devRecord);
+      paymentStore.set(folio, demoRecord);
       return res.json({
-        folio: devRecord.folio,
-        status: devRecord.status,
-        mode: devRecord.mode,
+        folio: demoRecord.folio,
+        status: demoRecord.status,
+        mode: demoRecord.mode,
       });
     }
 
@@ -466,11 +514,12 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
         body: JSON.stringify({
           amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
           phoneNumber,
-          concept: `Prototipo Chamania ${folio}`.slice(0, 40),
+          concept: `Anticipo Chamania ${folio}`.slice(0, 40),
           expiration: 360,
+          numRef: folio.replace(/\D/g, '').slice(0, 7) || undefined,
           metadata: {
             folio,
-            product: 'Chamania Live Prototype',
+            product: 'Chamania Studio Prototype',
           },
         }),
       });
@@ -514,10 +563,10 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
   });
 
   // --------------------------------------------------------------------------
-  // 4. POLLING DE ESTADO DE PAGO CODI (CADA 3s DESDE EL CLIENTE)
+  // 4. POLLING DE ESTADO DE PAGO CODI
   // --------------------------------------------------------------------------
   app.get('/api/pey-status', (req: Request, res: Response) => {
-    const folio = sanitizeText(req.query?.folio, 32);
+    const folio = sanitizeText(req.query?.folio, 32).toUpperCase();
     if (!folio) {
       return res.status(400).json({ error: 'Folio requerido.' });
     }
@@ -552,11 +601,17 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
     }
 
     const eventType = req.body?.type;
-    if (eventType === 'codi.pn.payment_received') {
+    if (eventType === 'codi.pn.payment_received' || eventType === 'codi.qr.payment_received') {
       const metadata = req.body?.metadata;
-      const folio =
+      const conceptMatch =
+        typeof req.body?.concept === 'string'
+          ? req.body.concept.match(/CHM-[A-Z0-9-]+/i)?.[0]
+          : undefined;
+      const folio = (
         sanitizeText(metadata?.externalMetadata?.folio, 32) ||
-        sanitizeText(metadata?.folio, 32);
+        sanitizeText(metadata?.folio, 32) ||
+        sanitizeText(conceptMatch, 32)
+      ).toUpperCase();
       const transactionId = sanitizeText(req.body?.transactionId, 64);
 
       if (folio && paymentStore.has(folio)) {
@@ -584,25 +639,24 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
   });
 
   // --------------------------------------------------------------------------
-  // 6. SIMULACIÓN DE PAGO (SOLO MODO DESARROLLO)
+  // 6. SIMULACIÓN DE CONFIRMACIÓN DE WEBHOOK (MODO JURADO / DEMO)
   // --------------------------------------------------------------------------
   app.post('/api/pey-simulate', (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(404).json({ error: 'Not found' });
+    const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
+    if (!/^[A-Z0-9-]{4,32}$/.test(folio)) {
+      return res.status(400).json({ error: 'Folio de propuesta inválido.' });
     }
 
-    const folio = sanitizeText(req.body?.folio, 32);
     const existing = paymentStore.get(folio);
-    if (!existing) {
-      return res.status(404).json({ error: 'Primero envía la solicitud CoDi para este folio.' });
-    }
-
     const updated: PaymentRecord = {
-      ...existing,
+      folio,
+      phoneNumber: existing?.phoneNumber || '0000000000',
+      amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
       status: 'PAID',
       transactionId:
-        existing.transactionId ||
-        `CODI-DEV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+        existing?.transactionId ||
+        `CODI-JURADO-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+      mode: existing?.mode || 'demo',
       paidAt: Date.now(),
     };
     paymentStore.set(folio, updated);
@@ -615,9 +669,6 @@ Responde siempre en español natural, amable, breve (máximo 3 o 4 líneas) y ú
     });
   });
 
-  // --------------------------------------------------------------------------
-  // MONTAJE DE VITE EN DESARROLLO / DIST EN PRODUCCIÓN
-  // --------------------------------------------------------------------------
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

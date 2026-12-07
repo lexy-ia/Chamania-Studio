@@ -1,64 +1,165 @@
 // ============================================================================
-// CONFIGURACIÓN EDITABLE DE CONTACTO, REDES SOCIALES Y TIENDA DE CHAMANIA
-// Actualiza estos valores en un solo lugar para reflejar tus enlaces reales.
+// CONFIGURACIÓN EDITABLE DE CHAMANIA STUDIO
 // ============================================================================
 
 export const CHAMANIA_CONTACT = {
   brandName: 'CHAMANIA',
   caseStudyName: 'Chamania · Smart Sanctuary',
-  tagline: 'Tecnología clara, útil y a tu medida',
-  email: 'hola@chamania.app',
-  supportEmail: 'soporte@chamania.app',
-  whatsappNumber: '525500000000', // Solo dígitos con lada internacional (sin +)
-  whatsappDisplay: '+52 55 0000 0000',
+  tagline: 'Ingeniería de Software con IA y CoDi',
+  email: 'alexandra.soto.sto@gmail.com',
+  supportEmail: 'alexandra.soto.sto@gmail.com',
   instagramHandle: '@chamania.studio',
   instagramUrl: 'https://instagram.com/chamania.studio',
-  tiktokHandle: '@chamania.studio',
-  tiktokUrl: 'https://tiktok.com/@chamania.studio',
   facebookName: 'Chamania Studio',
   facebookUrl: 'https://facebook.com/chamaniastudio',
-  googlePlayUrl: 'https://play.google.com/store/apps', // Reemplaza con el enlace exacto de Chamania · Smart Sanctuary en Google Play
+  googlePlayUrl: 'https://play.google.com/store/apps',
   privacyUrl: './privacidad.html',
   legalUpdatedAt: 'Diciembre 2026',
   logoDark: './assets/aistudio/1_0ec1daff.png',
   logoLight: './assets/aistudio/2_cd6ba977.png',
+  appScreenshotDark:
+    './assets/aistudio/Screenshot_2026-12-06-08-26-38-86_b6d69dec8d8c703d95d4b75600d371ba_f9f4b318.jpg',
+  appScreenshotLight:
+    './assets/aistudio/Screenshot_2026-12-06-08-26-45-45_b6d69dec8d8c703d95d4b75600d371ba_7d86f0e7.jpg',
 } as const;
 
 export interface ServiceCardData {
   id: string;
+  tag: string;
   title: string;
   description: string;
-  variant: 'ai' | 'offline' | 'design' | 'publish';
+  footer: string;
+  highlighted?: boolean;
 }
 
 export const SERVICE_CARDS: ServiceCardData[] = [
   {
-    id: 'ai',
-    title: 'Apps con Asistente de IA',
+    id: 'landing-codi',
+    tag: 'Desde $8,500 MXN',
+    title: 'Landing & Cobro CoDi',
     description:
-      'Entrenamos un asistente virtual con la información de tu negocio para responder dudas, agendar citas o guiar a tus clientes dentro de tu propia app.',
-    variant: 'ai',
+      'Sitio web responsivo, catálogo de servicios y cobros CoDi sin comisiones mediante la API de Pey.',
+    footer: 'Entrega lista para dominio propio',
   },
   {
-    id: 'offline',
-    title: 'Apps sin Internet y Privadas',
+    id: 'pwa-ia',
+    tag: 'Desde $24,500 MXN',
+    title: 'PWA + Agente de IA',
     description:
-      'Toda la información se guarda en el teléfono del usuario. Funciona sin conexión, protege los datos y te ahorra pagos mensuales de servidores.',
-    variant: 'offline',
+      'Aplicación web instalable, asistente de IA entrenado con tus precios/horarios y automatización de citas o cobros.',
+    footer: 'Arquitectura recomendada',
+    highlighted: true,
   },
   {
-    id: 'design',
-    title: 'Diseño Claro y Cómodo',
+    id: 'android-nativa',
+    tag: 'Desde $32,000 MXN',
+    title: 'App Android Nativa',
     description:
-      'Pantallas ordenadas, lectura descansada y botones fáciles de usar en celular o computadora para que cualquier persona entienda tu app desde el primer minuto.',
-    variant: 'design',
+      'Empaquetado nativo listo para Google Play con arquitectura offline/local-first y máxima privacidad.',
+    footer: 'Publicación Google Play',
   },
   {
-    id: 'publish',
-    title: 'Listas para Web y Google Play',
+    id: 'complementos',
+    tag: 'Desde $5,500 MXN',
+    title: 'Complementos Modulares',
     description:
-      'Entregamos tu proyecto funcionando en tu propio dominio, instalable como aplicación y preparado para publicarse en Google Play Store.',
-    variant: 'publish',
+      'Integración de pasarela CoDi (API de Pey), agente de IA dedicado o panel administrativo para sitios existentes.',
+    footer: 'Integración sobre sitio actual',
+  },
+];
+
+export interface HowItWorksStep {
+  number: string;
+  title: string;
+  description: string;
+  detail: string;
+}
+
+export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
+  {
+    number: '01',
+    title: 'Diagnóstico IA',
+    description:
+      'Lexy_IA realiza una entrevista de 6 preguntas clave sobre tu negocio, metas, estilo visual y reglas operativas.',
+    detail: 'Menos de 2 minutos',
+  },
+  {
+    number: '02',
+    title: 'Arquitectura a medida',
+    description:
+      'El sistema genera tu propuesta técnica con folio único, inversión estimada y la estructura del portal y agente de tu marca.',
+    detail: 'Folio CHM-2026-XXXX',
+  },
+  {
+    number: '03',
+    title: 'Cobro CoDi instantáneo vía Pey',
+    description:
+      'Envías un anticipo simbólico de $1.00 MXN vía notificación push CoDi directo a tu app bancaria sin comisiones por tarjeta.',
+    detail: 'API /codi/pn en vivo',
+  },
+  {
+    number: '04',
+    title: 'Entrega automática por Webhook',
+    description:
+      'Al confirmarse el pago se desbloquea tu portal funcional, el agente de IA entrenado, el enlace compartible y el código HTML listo.',
+    detail: 'Descarga inmediata',
+  },
+];
+
+export interface IndustryPreset {
+  id: string;
+  label: string;
+  businessName: string;
+  mainProblem: string;
+  solutionType: string;
+  visualStyle: string;
+  brandTone: string;
+  priorityFeature: string;
+}
+
+export const INDUSTRY_PRESETS: IndustryPreset[] = [
+  {
+    id: 'clinica',
+    label: 'Clínica / Consultorio',
+    businessName: 'Clínica Dental Aurora · Odontología integral',
+    mainProblem: 'Perdemos pacientes por tardar en responder WhatsApp y confirmar citas o anticipos.',
+    solutionType: 'PWA + Agente de IA',
+    visualStyle: 'Sobrio, clínico elegante con acentos azul jade y dorado cálido',
+    brandTone: 'Empático, profesional y confiable',
+    priorityFeature:
+      'Horario: Lun-Sáb 9:00 a 19:00. Valoración $450 MXN, Limpieza dental $850 MXN, Resina $1,100 MXN. Preguntas frecuentes: ¿Aceptan pagos sin tarjeta? Sí, cobro CoDi al instante. ¿Requiere cita previa? Sí, se aparta con $200 MXN.',
+  },
+  {
+    id: 'comercio',
+    label: 'Comercio / Tienda Local',
+    businessName: 'Casa Tostadora Monte · Café de especialidad y panadería',
+    mainProblem: 'Queremos recibir pedidos anticipados sin pagar altas comisiones a apps de reparto.',
+    solutionType: 'Landing & Cobro CoDi',
+    visualStyle: 'Cálido artesanal en tonos crema, café oscuro y oro antiguo',
+    brandTone: 'Cercano, ágil y directo',
+    priorityFeature: 'Catálogo de productos y cobros CoDi sin comisiones',
+  },
+  {
+    id: 'despacho',
+    label: 'Despacho / Servicios Profesionales',
+    businessName: 'Vega & Asociados · Consultoría fiscal y contable PyME',
+    mainProblem: 'Necesitamos filtrar prospectos y agendar asesorías pagadas sin perder horas al teléfono.',
+    solutionType: 'PWA + Agente de IA',
+    visualStyle: 'Ejecutivo minimalista en negro obsidiana, marfil y oro',
+    brandTone: 'Ejecutivo, preciso y claro',
+    priorityFeature:
+      'Horario: Lun-Vie 9:00 a 18:00. Diagnóstico fiscal $950 MXN, Iguala contable PyME desde $3,200 MXN/mes. Preguntas frecuentes: ¿Emiten factura? Sí, CFDI inmediato. ¿Atienden RESICO? Sí, cobertura nacional.',
+  },
+  {
+    id: 'bienestar',
+    label: 'Estudio de Bienestar / Academia',
+    businessName: 'Santuario Kora · Yoga, respiración y cursos presenciales',
+    mainProblem: 'Organizar inscripciones mensuales, horarios y pagos de sesiones sin hojas de cálculo.',
+    solutionType: 'PWA + Agente de IA',
+    visualStyle: 'Sereno y luminoso con acentos turquesa jade y arena cálida',
+    brandTone: 'Calmo, claro y motivador',
+    priorityFeature:
+      'Horario: Lun-Sáb 7:00 a 20:30. Clase muestra $180 MXN, Mensualidad ilimitada $1,450 MXN. Preguntas frecuentes: ¿Incluye tapete? Sí, sin costo. ¿Cómo reservo lugar? Eligiendo horario y pagando vía CoDi.',
   },
 ];
 
@@ -66,61 +167,21 @@ export const SANCTUARY_HIGHLIGHTS = [
   {
     title: '16 Santuarios ilustrados',
     detail:
-      'Espacios temáticos con arquetipos visuales pensados para distintos momentos de calma, enfoque o reflexión diaria.',
+      'Espacios temáticos como Blue Bird, Diario de Sueños, Meditación o Rituales de Autocuidado.',
   },
   {
     title: 'Diarios con candado local',
     detail:
-      'Notas personales protegidas con contraseña en el mismo dispositivo, sin subir textos privados a internet.',
+      'Registros privados protegidos con contraseña en el dispositivo, sin subir datos a internet.',
   },
   {
     title: 'Hábitos y audio de calma',
     detail:
-      'Seguimiento sencillo de rutinas diarias acompañado de paisajes sonoros que funcionan aun sin señal.',
+      'Seguimiento diario de rutinas y paisajes sonoros operativos incluso sin conexión.',
   },
   {
-    title: 'Privacidad y respaldo propio',
+    title: 'Respaldo JSON del usuario',
     detail:
-      'Sin cuentas obligatorias, sin anuncios y con exportación manual de copias de seguridad cuando el usuario lo decida.',
-  },
-];
-
-export interface ProcessStage {
-  title: string;
-  duration: string;
-  description: string;
-}
-
-export const PROCESS_STAGES: ProcessStage[] = [
-  {
-    title: 'Definimos tu idea',
-    duration: '2 a 3 días',
-    description:
-      'Escuchamos qué necesita tu negocio, definimos las funciones esenciales y te entregamos una cotización cerrada con fecha estimada.',
-  },
-  {
-    title: 'Diseño y construcción',
-    duration: '2 a 6 semanas',
-    description:
-      'Creamos las pantallas con la identidad de tu marca y te mostramos avances semanales para ajustar detalles sobre la marcha.',
-  },
-  {
-    title: 'Pruebas y lanzamiento',
-    duration: 'Última semana',
-    description:
-      'Verificamos que todo funcione fluido en celular y computadora, conectamos tu dominio y dejamos lista la publicación.',
-  },
-];
-
-export const TIMELINE_AND_PAYMENTS = [
-  {
-    label: 'Tiempos estimados',
-    detail:
-      'Una app web sencilla toma de 2 a 3 semanas. Una app completa a la medida o con asistente de IA toma de 4 a 8 semanas, según objetivos.',
-  },
-  {
-    label: 'Forma de pago',
-    detail:
-      '50% de anticipo al aprobar la cotización para iniciar tu proyecto y 50% al entregarte tu app terminada y probada. En proyectos largos: 40% inicio, 30% avance y 30% entrega.',
+      'Sin cuentas obligatorias, sin publicidad y con exportación manual bajo control total del usuario.',
   },
 ];

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ExternalLink, Smartphone, ShieldCheck, Bot } from 'lucide-react';
+import { ArrowRight, ExternalLink, Smartphone, Bot, X } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { LegalModal } from './components/PrivacyModal';
 import { ContactDrawer } from './components/ContactDrawer';
 import { LivePortalStudio } from './components/LivePortalStudio';
 import { SharedPortalView } from './components/SharedPortalView';
+import { LexyFloatingChat } from './components/LexyFloatingChat';
 import {
   CHAMANIA_CONTACT,
   HOW_IT_WORKS_STEPS,
@@ -16,7 +17,7 @@ import { decodePortalConfigFromQuery, type SharedPortalConfig } from './utils/po
 const HERO_FLOW_STEPS = [
   {
     step: '01',
-    title: 'Entrevista de 6 preguntas con Lexy_IA',
+    title: 'Entrevista con Lexy_IA',
     detail: 'Diagnóstico del giro, objetivo y funcionalidades.',
   },
   {
@@ -41,6 +42,7 @@ export default function App() {
   const [showcaseDark, setShowcaseDark] = useState(true);
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [lexyChatOpen, setLexyChatOpen] = useState(false);
   const [sharedPortal, setSharedPortal] = useState<SharedPortalConfig | null>(() => {
     const params = new URLSearchParams(window.location.search);
     const encoded = params.get('portal');
@@ -64,15 +66,22 @@ export default function App() {
     setSharedPortal(null);
   };
 
-  const handleOpenLexyChat = () => {
-    const chatBox = document.getElementById('lexy-chat-box');
-    if (chatBox) {
-      chatBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const handleGoToQuoteSection = () => {
+    const quoteSection = document.getElementById('pruebalo');
+    if (quoteSection) {
+      quoteSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     window.setTimeout(() => {
       const input = document.getElementById('lexy-answer-input') as HTMLInputElement | null;
       input?.focus({ preventScroll: true });
-    }, 350);
+    }, 400);
+  };
+
+  const handleGoToSanctuarySection = () => {
+    const sanctuarySection = document.getElementById('case-study');
+    if (sanctuarySection) {
+      sanctuarySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   if (sharedPortal) {
@@ -106,7 +115,7 @@ export default function App() {
                     className="h-full w-full scale-[1.08] object-cover"
                   />
                 </div>
-                <p className="font-serif text-lg sm:text-xl italic text-[#9A6B26] dark:text-[#E5C67E]">
+                <p className="font-sans text-sm sm:text-base font-medium tracking-normal text-[#5A5247] dark:text-[#D8D1C7]">
                   {CHAMANIA_CONTACT.tagline}
                 </p>
               </div>
@@ -142,50 +151,38 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Column: Live Flow Console (Fixed 4:5 aspect on desktop, fluid height on mobile) */}
+            {/* Right Column: Live Flow Console */}
             <div className="lg:col-span-5">
-              <div className="mx-auto flex min-h-[400px] lg:aspect-[4/5] lg:max-h-[460px] w-full flex-col justify-between rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-5 sm:p-7 lg:mx-0">
-                <div>
-                  <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3.5">
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#1A756D] dark:text-[#48CFCB]">
-                      Vista previa del flujo Chamania
-                    </p>
-                    <span className="font-mono text-xs text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
-                      $1.00 MXN CoDi
-                    </span>
-                  </div>
-
-                  <ol className="mt-5 space-y-4">
-                    {HERO_FLOW_STEPS.map((item) => (
-                      <li
-                        key={item.step}
-                        className="flex items-start gap-3.5 border-b border-[#C5A059]/12 pb-3.5 last:border-b-0 last:pb-0"
-                      >
-                        <span className="font-serif text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums shrink-0">
-                          {item.step}
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold leading-snug text-[#1C1917] dark:text-[#F5EFE6]">
-                            {item.title}
-                          </p>
-                          <p className="mt-0.5 text-xs leading-relaxed text-[#5A5247] dark:text-[#B6AFA4]">
-                            {item.detail}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+              <div className="mx-auto flex w-full flex-col rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-6 sm:p-7 lg:mx-0">
+                <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3.5">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#1A756D] dark:text-[#48CFCB]">
+                    Vista previa del flujo Chamania
+                  </p>
+                  <span className="font-mono text-xs text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
+                    $1.00 MXN CoDi
+                  </span>
                 </div>
 
-                <div className="border-t border-[#C5A059]/20 pt-4">
-                  <a
-                    href="#pruebalo"
-                    className="inline-flex min-h-[44px] w-full items-center justify-between rounded-md border border-[#1A756D]/40 dark:border-[#48CFCB]/40 bg-[#F3EFE6] dark:bg-[#161D22] px-4 py-2 text-xs sm:text-sm font-medium text-[#1A756D] dark:text-[#48CFCB] transition-colors hover:border-[#48CFCB]"
-                  >
-                    <span>Iniciar demo interactiva abajo</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
+                <ol className="mt-5 space-y-4">
+                  {HERO_FLOW_STEPS.map((item) => (
+                    <li
+                      key={item.step}
+                      className="flex items-start gap-3.5 border-b border-[#C5A059]/12 pb-3.5 last:border-b-0 last:pb-0"
+                    >
+                      <span className="font-serif text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums shrink-0">
+                        {item.step}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold leading-snug text-[#1C1917] dark:text-[#F5EFE6]">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#5A5247] dark:text-[#B6AFA4]">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </div>
@@ -287,31 +284,6 @@ export default function App() {
                 </p>
               </article>
             ))}
-          </div>
-
-          {/* Highlighted Verification Card: CoDi via Pey API */}
-          <div className="mt-8 rounded-lg border border-[#1A756D]/40 dark:border-[#48CFCB]/40 bg-[#F3EFE6] dark:bg-[#161D22] p-6 sm:p-8">
-            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-left text-[#1A756D] dark:text-[#48CFCB]">
-                  <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span>Integración Productiva Verificada ($1.00 MXN vía CoDi · API de Pey)</span>
-                </div>
-                <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-justify hyphens-auto text-[#1C1917] dark:text-[#D8D1C7]">
-                  Conexión directa con el endpoint oficial <code className="font-mono text-xs">/codi/pn</code> de Pey para
-                  enviar solicitudes push a la aplicación bancaria del cliente y validar eventos{' '}
-                  <code className="font-mono text-xs">codi.pn.payment_received</code> mediante firma HMAC en tiempo real.
-                </p>
-              </div>
-
-              <a
-                href="#pruebalo"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB] bg-[#1A756D] dark:bg-[#48CFCB] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0D0C10] whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
-              >
-                <span>Probar flujo CoDi</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
           </div>
         </section>
 
@@ -489,14 +461,27 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Floating Lexy_IA Chat Access Button */}
+      {/* Independent Floating Lexy_IA Concierge Widget & Access Button */}
+      <LexyFloatingChat
+        open={lexyChatOpen}
+        onClose={() => setLexyChatOpen(false)}
+        onGoToQuote={handleGoToQuoteSection}
+        onGoToSanctuary={handleGoToSanctuarySection}
+      />
+
       <button
         type="button"
-        onClick={handleOpenLexyChat}
-        aria-label="Abrir chat con Lexy_IA"
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059]/70 bg-white/95 dark:bg-[#15141B]/95 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] shadow-[0_8px_24px_rgba(0,0,0,0.22)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.6)] backdrop-blur-md transition-colors hover:border-[#C5A059] hover:bg-[#FAF8F3] dark:hover:bg-[#1D1B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+        onClick={() => setLexyChatOpen((prev) => !prev)}
+        aria-expanded={lexyChatOpen}
+        aria-label={lexyChatOpen ? 'Cerrar chat con Lexy_IA' : 'Abrir chat especialista con Lexy_IA'}
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059] bg-[#15141B] px-4 py-2 text-xs sm:text-sm font-medium text-[#E5C67E] shadow-[0_8px_28px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#1D1B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
       >
-        <Bot className="h-4 w-4 text-[#1A756D] dark:text-[#48CFCB] shrink-0" aria-hidden="true" />
+        <span className="h-2 w-2 rounded-full bg-[#48CFCB] shrink-0" aria-hidden="true" />
+        {lexyChatOpen ? (
+          <X className="h-4 w-4 text-[#C5A059] shrink-0" aria-hidden="true" />
+        ) : (
+          <Bot className="h-4 w-4 text-[#48CFCB] shrink-0" aria-hidden="true" />
+        )}
         <span>Lexy_IA</span>
       </button>
 

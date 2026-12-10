@@ -40,37 +40,37 @@ export function Navbar({
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-white/94 backdrop-blur-md dark:bg-[#0D0C10]/94">
-        <div className="mx-auto max-w-6xl px-4 pt-3 pb-1.5 sm:px-6 lg:px-8">
-          {/* Top Row: [Logo] CHAMANIA | Ingeniería de la intención + Symbol-only theme toggle */}
-          <div className="flex items-center justify-between gap-3">
-            <a
-              href="#inicio"
-              className="flex min-w-0 items-center gap-2.5 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
-            >
-              <span className="h-9 w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
-                <img
-                  src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
-                  alt="Emblema Chamania"
-                  className="h-full w-full scale-[1.08] object-cover"
-                />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+          {/* Left: [Logo] CHAMANIA | Ingeniería de la intención */}
+          <a
+            href="#inicio"
+            className="flex min-w-0 items-center gap-2.5 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+          >
+            <span className="h-9 w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
+              <img
+                src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
+                alt="Emblema Chamania"
+                className="h-full w-full scale-[1.08] object-cover"
+              />
+            </span>
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="font-serif text-base sm:text-xl font-semibold tracking-[0.18em] sm:tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6] whitespace-nowrap">
+                {CHAMANIA_CONTACT.brandName}
               </span>
-              <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <span className="font-serif text-lg sm:text-xl font-semibold tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6] whitespace-nowrap">
-                  {CHAMANIA_CONTACT.brandName}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-sm font-light text-[#C5A059]/75 select-none"
-                >
-                  |
-                </span>
-                <span className="text-xs sm:text-sm font-medium text-[#9A6B26] dark:text-[#C5A059] truncate">
-                  {CHAMANIA_CONTACT.headerSubtitle}
-                </span>
+              <span
+                aria-hidden="true"
+                className="text-xs sm:text-sm font-light text-[#C5A059]/75 select-none"
+              >
+                |
               </span>
-            </a>
+              <span className="text-[11px] sm:text-sm font-medium text-[#9A6B26] dark:text-[#C5A059] truncate">
+                {CHAMANIA_CONTACT.headerSubtitle}
+              </span>
+            </span>
+          </a>
 
-            {/* Symbol-only Light / Obsidian toggle (no text label) */}
+          {/* Right: Symbol-only theme toggle + MENÚ on the same horizontal line */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={onToggleTheme}
@@ -84,16 +84,13 @@ export function Navbar({
                 <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
             </button>
-          </div>
 
-          {/* Second Compact Row: MENÚ aligned directly under the logo on the left */}
-          <div className="mt-0.5 flex items-center">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="Abrir menú completo"
-              className="inline-flex min-h-[40px] items-center gap-2.5 pr-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2 sm:px-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
                 <line x1="0" y1="2" x2="20" y2="2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

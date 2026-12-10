@@ -3,11 +3,8 @@ import {
   Send,
   ShieldCheck,
   Loader2,
-  Monitor,
-  Smartphone,
   Bot,
   RotateCcw,
-  CheckCircle2,
   ArrowRight,
   Share2,
   Download,
@@ -19,8 +16,14 @@ import { INDUSTRY_PRESETS, type IndustryPreset } from '../config/contact';
 import {
   encodePortalConfigToQuery,
   generateStandalonePortalHtml,
+  getCompanyInitials,
+  resolveBoutiqueAtmosphere,
+  resolveFeaturePrice,
+  type PortalFeatureItem,
   type SharedPortalConfig,
 } from '../utils/portalExport';
+import { detectBusinessNiche, getNicheDisplayLabel } from '../utils/nicheSvg';
+import { NicheIllustration } from './NicheIllustration';
 
 interface QuotePayload {
   folio: string;
@@ -44,12 +47,15 @@ interface QuotePayload {
     heroHeadline: string;
     heroSubheadline: string;
     navItems: string[];
-    features: Array<{ title: string; description: string }>;
+    features: PortalFeatureItem[];
     ctaLabel: string;
     codiServiceLabel: string;
     codiSampleAmountMxn: string;
     statLabel: string;
     statValue: string;
+    scheduleText?: string;
+    locationText?: string;
+    contactText?: string;
   };
   agentPersona: {
     agentName: string;
@@ -73,37 +79,114 @@ interface AgentChatMessage {
 
 const MAX_DEMO_AGENT_MESSAGES = 10;
 
+interface QuestionChoice {
+  value: string;
+  label: string;
+  description: string;
+  swatches?: [string, string, string];
+}
+
 interface QuestionSpec {
   prompt: string;
   placeholder: string;
-  quickOptions: string[];
+  helperLabel?: string;
+  choices: QuestionChoice[];
 }
 
 const BASE_QUESTIONS: QuestionSpec[] = [
   {
     prompt: '1. ¿Cuál es el nombre y giro de tu empresa o negocio?',
     placeholder: 'Ej. Clínica Dental Aurora · Odontología integral',
-    quickOptions: [],
+    choices: [],
   },
   {
     prompt: '2. ¿Cuál es el problema principal que buscas resolver o automatizar?',
     placeholder: 'Ej. Confirmar citas y recibir anticipos sin perder clientes en WhatsApp',
-    quickOptions: [],
+    choices: [],
   },
   {
     prompt: '3. ¿Qué tipo de solución prefieres construir?',
-    placeholder: 'Escribe o elige una opción...',
-    quickOptions: ['Landing & Cobro CoDi', 'PWA + Agente de IA', 'App Android Nativa', 'Complemento'],
+    placeholder: 'Elige una opción arriba o descríbela con tus palabras...',
+    helperLabel: 'Menú rápido de soluciones (elige la que mejor se adapte a tu negocio):',
+    choices: [
+      {
+        value: 'Landing & Cobro CoDi',
+        label: 'Landing & Cobro CoDi',
+        description:
+          'Página web clara con tus servicios y botón directo para cobrar sin comisiones por tarjeta.',
+      },
+      {
+        value: 'PWA + Agente de IA',
+        label: 'PWA + Agente de IA',
+        description:
+          'Portal instalable en el celular con asistente virtual entrenado que responde dudas y agenda 24/7.',
+      },
+      {
+        value: 'App Android Nativa',
+        label: 'App Android Nativa',
+        description:
+          'Aplicación lista para Google Play Store diseñada para funcionar fluida e incluso sin internet.',
+      },
+      {
+        value: 'Complemento',
+        label: 'Complemento Modular',
+        description:
+          'Añade cobros CoDi o un asistente de IA a un sitio web que ya tienes funcionando.',
+      },
+    ],
   },
   {
     prompt: '4. ¿Qué estilo visual y paleta de colores prefieres para tu marca?',
-    placeholder: 'Ej. Minimalista obsidiana y dorado / Claro con turquesa jade',
-    quickOptions: ['Ejecutivo oscuro y dorado', 'Claro luminoso y turquesa', 'Minimalista corporativo'],
+    placeholder: 'Elige una paleta visual arriba o escribe tus colores preferidos...',
+    helperLabel: 'Guía visual de estilo y colores (haz clic para elegir):',
+    choices: [
+      {
+        value: 'Ejecutivo oscuro y dorado',
+        label: 'Obsidiana & Oro Antiguo',
+        description: 'Elegante y sobrio. Ideal para despachos, consultorías y marcas premium.',
+        swatches: ['#0D0C10', '#15141B', '#C5A059'],
+      },
+      {
+        value: 'Claro luminoso y turquesa',
+        label: 'Marfil Claro & Turquesa Jade',
+        description: 'Fresco, sereno y confiable. Perfecto para clínicas, salud y bienestar.',
+        swatches: ['#FAF8F3', '#1A756D', '#48CFCB'],
+      },
+      {
+        value: 'Minimalista corporativo azul y pizarra',
+        label: 'Minimalista Corporativo',
+        description: 'Ordenado y profesional. Transmite confianza para servicios B2B y tecnología.',
+        swatches: ['#F8FAFC', '#1E293B', '#3B82F6'],
+      },
+      {
+        value: 'Cálido artesanal en crema, cacao y arena',
+        label: 'Cálido Artesanal & Tierra',
+        description: 'Cercano y acogedor. Ideal para cafeterías, panaderías y comercio local.',
+        swatches: ['#FBF7F0', '#4A3428', '#D4A373'],
+      },
+    ],
   },
   {
     prompt: '5. ¿Qué tono de comunicación debe usar tu marca y asistente?',
-    placeholder: 'Ej. Profesional, cercano y claro',
-    quickOptions: ['Ejecutivo y directo', 'Cercano y amable', 'Clínico y empático'],
+    placeholder: 'Elige un estilo de trato o escribe cómo hablas con tus clientes...',
+    helperLabel: 'Personalidad de comunicación con tus clientes:',
+    choices: [
+      {
+        value: 'Ejecutivo y directo',
+        label: 'Ejecutivo y directo',
+        description: 'Respuestas claras, formales y al punto, enfocadas en resultados.',
+      },
+      {
+        value: 'Cercano y amable',
+        label: 'Cercano y amable',
+        description: 'Trato cálido y cotidiano que genera confianza desde el primer mensaje.',
+      },
+      {
+        value: 'Clínico y empático',
+        label: 'Clínico y empático',
+        description: 'Tono tranquilo, cuidadoso y respetuoso para pacientes o bienestar.',
+      },
+    ],
   },
 ];
 
@@ -121,13 +204,30 @@ function getQuestionForStep(step: number, currentAnswers: string[]): QuestionSpe
         '6. Comparte tus horarios, servicios con precios y 2 preguntas frecuentes para entrenar ahora mismo el cerebro de tu Agente de IA.',
       placeholder:
         'Ej. Lun-Sáb 9:00 a 19:00. Valoración $450 MXN, Limpieza $850 MXN. FAQ: ¿Aceptan CoDi? Sí. ¿Requiere cita? Sí.',
-      quickOptions: [],
+      choices: [],
     };
   }
   return {
-    prompt: '6. ¿Cuál es tu funcionalidad clave prioritaria (cobros CoDi, catálogo o agenda)?',
-    placeholder: 'Escribe o elige tu prioridad...',
-    quickOptions: ['Cobros CoDi', 'Catálogo', 'Agenda'],
+    prompt: '6. ¿Cuál es tu funcionalidad clave prioritaria?',
+    placeholder: 'Elige una prioridad arriba o escríbela...',
+    helperLabel: 'Función principal con la que arrancará tu portal:',
+    choices: [
+      {
+        value: 'Cobros CoDi',
+        label: 'Cobros CoDi sin comisiones',
+        description: 'Recibe pagos directos a tu cuenta bancaria al instante sin comisión por tarjeta.',
+      },
+      {
+        value: 'Catálogo',
+        label: 'Catálogo de productos o servicios',
+        description: 'Muestra precios, fotos y descripciones ordenadas para vender más fácil.',
+      },
+      {
+        value: 'Agenda',
+        label: 'Agenda y reserva de citas',
+        description: 'Permite que tus clientes aparten horario y confirmen su cita en línea.',
+      },
+    ],
   };
 }
 
@@ -150,7 +250,7 @@ export function LivePortalStudio() {
     {
       id: 'q-0',
       sender: 'lexy',
-      text: `Hola, soy Lexy_IA de Chamania. Responderemos 6 preguntas breves para diseñar tu portal y asistente. ${BASE_QUESTIONS[0].prompt}`,
+      text: `Hola, soy Lexy_IA de Chamania. Responderemos unas preguntas breves para diseñar tu portal y asistente. ${BASE_QUESTIONS[0].prompt}`,
     },
   ]);
 
@@ -168,11 +268,10 @@ export function LivePortalStudio() {
 
   // Delivery Studio State
   const [activeLabTab, setActiveLabTab] = useState<'mockup' | 'agent'>('mockup');
-  const [deviceFrame, setDeviceFrame] = useState<'desktop' | 'mobile'>('desktop');
-  const [mockupSectionIdx, setMockupSectionIdx] = useState(0);
-  const [mockupCodiTriggered, setMockupCodiTriggered] = useState(false);
   const [sharedUrl, setSharedUrl] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [fullScreenBlobUrl, setFullScreenBlobUrl] = useState<string | null>(null);
+  const [popupBlockedNotice, setPopupBlockedNotice] = useState(false);
 
   // Agent Chat State (Strictly capped at 10 demo messages per folio)
   const [agentMessages, setAgentMessages] = useState<AgentChatMessage[]>([]);
@@ -183,6 +282,16 @@ export function LivePortalStudio() {
 
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const agentContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeBlobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (activeBlobUrlRef.current) {
+        URL.revokeObjectURL(activeBlobUrlRef.current);
+        activeBlobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -240,7 +349,7 @@ export function LivePortalStudio() {
       {
         id: 'q-0',
         sender: 'lexy',
-        text: `Hola, soy Lexy_IA de Chamania. Responderemos 6 preguntas breves para diseñar tu portal y asistente. ${BASE_QUESTIONS[0].prompt}`,
+        text: `Hola, soy Lexy_IA de Chamania. Responderemos unas preguntas breves para diseñar tu portal y asistente. ${BASE_QUESTIONS[0].prompt}`,
       },
     ]);
     setGeneratingQuote(false);
@@ -252,10 +361,14 @@ export function LivePortalStudio() {
     setPaymentStatus('IDLE');
     setTransactionId(null);
     setActiveLabTab('mockup');
-    setMockupSectionIdx(0);
-    setMockupCodiTriggered(false);
     setSharedUrl(null);
     setCopiedShare(false);
+    if (activeBlobUrlRef.current) {
+      URL.revokeObjectURL(activeBlobUrlRef.current);
+      activeBlobUrlRef.current = null;
+    }
+    setFullScreenBlobUrl(null);
+    setPopupBlockedNotice(false);
     setAgentMessages([]);
     setAgentInput('');
     setAgentError('');
@@ -280,13 +393,20 @@ export function LivePortalStudio() {
         }),
       });
 
-      const payload = (await response.json()) as QuotePayload & { error?: string };
-      if (!response.ok) {
-        setQuoteError(payload.error || 'No se pudo generar la propuesta técnica.');
+      const rawText = await response.text();
+      let payload: Partial<QuotePayload> & { error?: string } = {};
+      try {
+        payload = JSON.parse(rawText) as Partial<QuotePayload> & { error?: string };
+      } catch {
+        payload = {};
+      }
+
+      if (!response.ok || !payload.folio || !payload.quote || !payload.mockup || !payload.agentPersona) {
+        setQuoteError(payload.error || 'No se pudo generar la propuesta técnica en este momento.');
         return;
       }
 
-      setQuoteData(payload);
+      setQuoteData(payload as QuotePayload);
     } catch {
       setQuoteError('Error de conexión al generar la propuesta. Intenta nuevamente.');
     } finally {
@@ -537,6 +657,9 @@ export function LivePortalStudio() {
       transactionId: transactionId ?? undefined,
       businessName: quoteData.businessName,
       solutionType: quoteData.solutionType,
+      visualStyle: quoteData.visualStyle,
+      priorityFeature: quoteData.priorityFeature,
+      mainProblem: quoteData.mainProblem,
       mockup: quoteData.mockup,
       agentGreeting: quoteData.agentPersona.greeting,
     };
@@ -574,10 +697,31 @@ export function LivePortalStudio() {
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
-    URL.revokeObjectURL(blobUrl);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
   };
 
-  const activeStep = paymentStatus === 'PAID' ? 3 : quoteData ? 2 : 1;
+  const handleOpenFullScreenPortal = () => {
+    const config = buildSharedConfig();
+    if (!config) return;
+    if (activeBlobUrlRef.current) {
+      URL.revokeObjectURL(activeBlobUrlRef.current);
+      activeBlobUrlRef.current = null;
+    }
+    const html = generateStandalonePortalHtml(config);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    activeBlobUrlRef.current = blobUrl;
+    setFullScreenBlobUrl(blobUrl);
+
+    const openedWindow = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    if (!openedWindow) {
+      setPopupBlockedNotice(true);
+    } else {
+      setPopupBlockedNotice(false);
+    }
+  };
+
+  const activeStep = paymentStatus === 'PAID' ? 4 : paymentStatus === 'PENDING' ? 3 : quoteData ? 2 : 1;
 
   return (
     <section
@@ -590,7 +734,7 @@ export function LivePortalStudio() {
             Demo en Vivo · Generador Chamania
           </p>
           <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
-            Crea y prueba tu portal con IA y CoDi ahora mismo
+            Crea y prueba tu portal ahora mismo
           </h2>
         </div>
 
@@ -606,18 +750,26 @@ export function LivePortalStudio() {
         )}
       </div>
 
-      {/* Step Indicator Strip */}
-      <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+      {/* 5-Step Indicator Strip */}
+      <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2 sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
         <span className={activeStep === 1 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
-          1. Entrevista Lexy_IA (6 preguntas)
+          1. Entrevista con Lexy_IA
         </span>
         <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
         <span className={activeStep === 2 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
-          2. Activación CoDi ($1.00 MXN vía Pey)
+          2. Cotización aproximada
         </span>
         <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
-        <span className={activeStep === 3 ? 'font-semibold text-[#1A756D] dark:text-[#48CFCB]' : ''}>
-          3. Estudio de Entrega Chamania
+        <span className={activeStep === 3 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
+          3. Activación CoDi ($1.00MXN)
+        </span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
+        <span className={activeStep === 4 ? 'font-semibold text-[#1A756D] dark:text-[#48CFCB]' : ''}>
+          4. Estudio de Entrega Chamania
+        </span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
+        <span className={activeStep === 4 ? 'font-medium text-[#1A756D] dark:text-[#48CFCB]' : ''}>
+          5. Seguimiento vía whatsapp para personalizar
         </span>
       </div>
 
@@ -642,7 +794,7 @@ export function LivePortalStudio() {
         </div>
       </div>
 
-      {/* PASO 1: ENTREVISTA DE 6 PREGUNTAS CON LEXY_IA */}
+      {/* PASO 1: ENTREVISTA CON LEXY_IA */}
       <div
         id="lexy-chat-box"
         className="mt-6 scroll-mt-24 rounded-lg border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-4 sm:p-7"
@@ -652,7 +804,7 @@ export function LivePortalStudio() {
             Lexy_IA · Consultora de Arquitectura Chamania
           </p>
           <span className="text-xs font-medium text-[#5A5247] dark:text-[#B6AFA4] tabular-nums">
-            {stepIndex < 6 ? `Pregunta ${stepIndex + 1} de 6` : '6 de 6 completadas'}
+            {stepIndex < 6 ? `Pregunta ${stepIndex + 1}` : 'Entrevista completada'}
           </span>
         </div>
 
@@ -689,18 +841,51 @@ export function LivePortalStudio() {
           const currentQuestion = getQuestionForStep(stepIndex, answers);
           return (
             <div className="mt-5 border-t border-[#C5A059]/20 pt-4">
-              {currentQuestion.quickOptions.length > 0 && (
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {currentQuestion.quickOptions.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => submitCurrentAnswer(option)}
-                      className="inline-flex min-h-[44px] items-center rounded-md border border-[#C5A059]/45 bg-[#FAF8F3] dark:bg-[#0D0C10] px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:bg-[#C5A059] hover:text-[#0D0C10]"
-                    >
-                      {option}
-                    </button>
-                  ))}
+              {currentQuestion.choices.length > 0 && (
+                <div className="mb-4">
+                  {currentQuestion.helperLabel && (
+                    <p className="mb-2.5 text-xs font-medium text-[#5A5247] dark:text-[#B6AFA4]">
+                      {currentQuestion.helperLabel}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {currentQuestion.choices.map((choice) => (
+                      <button
+                        key={choice.value}
+                        type="button"
+                        onClick={() => submitCurrentAnswer(choice.value)}
+                        className="group flex flex-col justify-between rounded-lg border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] p-3.5 text-left transition-colors hover:border-[#C5A059] hover:bg-white dark:hover:bg-[#1A1822] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-semibold text-[#1C1917] dark:text-[#E5C67E] group-hover:text-[#9A6B26] dark:group-hover:text-[#F5EFE6]">
+                            {choice.label}
+                          </span>
+                          {choice.swatches ? (
+                            <span
+                              className="inline-flex shrink-0 items-center -space-x-1.5"
+                              aria-hidden="true"
+                            >
+                              {choice.swatches.map((hex) => (
+                                <span
+                                  key={hex}
+                                  className="h-5 w-5 rounded-full border border-black/15 dark:border-white/25 shadow-xs"
+                                  style={{ backgroundColor: hex }}
+                                />
+                              ))}
+                            </span>
+                          ) : (
+                            <ArrowRight
+                              className="h-3.5 w-3.5 shrink-0 text-[#C5A059] opacity-70 group-hover:opacity-100"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#5A5247] dark:text-[#B6AFA4]">
+                          {choice.description}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -967,15 +1152,6 @@ export function LivePortalStudio() {
                   </>
                 )}
               </button>
-
-              <button
-                type="button"
-                onClick={handleDownloadHtml}
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059]/45 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Descargar código listo (.html)</span>
-              </button>
             </div>
           </div>
 
@@ -1023,208 +1199,170 @@ export function LivePortalStudio() {
                 <span>Probar tu Agente de IA</span>
               </button>
             </div>
-
-            {activeLabTab === 'mockup' && (
-              <div className="inline-flex rounded-md border border-[#C5A059]/25 bg-[#FAF8F3] dark:bg-[#0D0C10] p-1">
-                <button
-                  type="button"
-                  onClick={() => setDeviceFrame('desktop')}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
-                    deviceFrame === 'desktop'
-                      ? 'bg-[#161D22] text-[#48CFCB]'
-                      : 'text-[#5A5247] dark:text-[#B6AFA4]'
-                  }`}
-                >
-                  <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Web</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceFrame('mobile')}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
-                    deviceFrame === 'mobile'
-                      ? 'bg-[#161D22] text-[#48CFCB]'
-                      : 'text-[#5A5247] dark:text-[#B6AFA4]'
-                  }`}
-                >
-                  <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Móvil</span>
-                </button>
-              </div>
-            )}
           </div>
 
-          {/* Tab 1: Live Navigable Business Portal */}
-          {activeLabTab === 'mockup' && (
-            <div className="mt-6 flex justify-center">
-              <div
-                className={`w-full overflow-hidden rounded-lg border border-[#C5A059]/35 bg-[#0D0C10] text-[#F5EFE6] transition-all duration-200 ${
-                  deviceFrame === 'mobile' ? 'max-w-[380px] rounded-[28px] border-4 border-[#272530]' : 'w-full'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#15141B] px-5 py-3">
-                  <span
-                    className="font-serif text-lg font-semibold"
-                    style={{ color: quoteData.mockup.primaryColor }}
-                  >
-                    {quoteData.mockup.brandTitle}
-                  </span>
-                  <div className="flex items-center gap-4 text-xs">
-                    {quoteData.mockup.navItems.map((navLabel, idx) => (
-                      <button
-                        key={navLabel}
-                        type="button"
-                        onClick={() => setMockupSectionIdx(idx)}
-                        className={`py-1 transition-colors ${
-                          mockupSectionIdx === idx
-                            ? 'border-b font-semibold text-[#F5EFE6]'
-                            : 'text-[#B6AFA4] hover:text-[#F5EFE6]'
-                        }`}
-                        style={
-                          mockupSectionIdx === idx
-                            ? { borderColor: quoteData.mockup.accentColor }
-                            : undefined
-                        }
-                      >
-                        {navLabel}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+          {/* Tab 1: Elegant Full-Screen Portal Summary & Launcher Card */}
+          {activeLabTab === 'mockup' && (() => {
+            const portalConfig = buildSharedConfig();
+            if (!portalConfig) return null;
+            const atm = resolveBoutiqueAtmosphere(portalConfig.visualStyle);
+            const initials = getCompanyInitials(
+              portalConfig.mockup.brandTitle || portalConfig.businessName,
+            );
+            const niche = detectBusinessNiche(
+              portalConfig.businessName,
+              portalConfig.mainProblem || '',
+              portalConfig.solutionType || '',
+              portalConfig.mockup.tagline || '',
+            );
+            const nicheLabel = getNicheDisplayLabel(niche);
 
-                <div className="p-6 sm:p-8 space-y-6">
-                  {mockupSectionIdx === 0 && (
-                    <div>
-                      <p
-                        className="text-xs font-medium uppercase tracking-[0.12em]"
-                        style={{ color: quoteData.mockup.accentColor }}
+            return (
+              <div className="mt-6 rounded-xl border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] p-6 sm:p-8">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                  {/* Left: Editorial Visual Badge & SVG Artwork Preview */}
+                  <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-lg border border-[#C5A059]/25 bg-white dark:bg-[#15141B] px-5 py-6 text-center">
+                    <div className="mb-3 flex items-center gap-2.5">
+                      <svg
+                        width="34"
+                        height="34"
+                        viewBox="0 0 38 38"
+                        fill="none"
+                        aria-hidden="true"
                       >
-                        {quoteData.mockup.tagline}
-                      </p>
-                      <h4 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#F5EFE6]">
-                        {quoteData.mockup.heroHeadline}
-                      </h4>
-                      <p className="mt-2.5 text-sm leading-relaxed text-justify hyphens-auto text-[#D8D1C7]">
-                        {quoteData.mockup.heroSubheadline}
-                      </p>
-
-                      <div className="mt-5 flex flex-wrap items-center gap-4">
-                        <button
-                          type="button"
-                          onClick={() => setMockupCodiTriggered((prev) => !prev)}
-                          className="min-h-[44px] rounded-md px-5 py-2 text-sm font-semibold text-[#0D0C10]"
-                          style={{ backgroundColor: quoteData.mockup.primaryColor }}
+                        <polygon
+                          points="19,2 36,19 19,36 2,19"
+                          stroke="#C5A059"
+                          strokeWidth="1.2"
+                        />
+                        <rect
+                          x="7"
+                          y="7"
+                          width="24"
+                          height="24"
+                          stroke="#C5A059"
+                          strokeOpacity="0.45"
+                          strokeWidth="0.9"
+                        />
+                        <text
+                          x="19"
+                          y="23.5"
+                          textAnchor="middle"
+                          fill="currentColor"
+                          className="text-[#1C1917] dark:text-[#F5EFE6]"
+                          fontFamily="'Cormorant Garamond', Georgia, serif"
+                          fontSize="13.5"
+                          fontWeight="600"
                         >
-                          {quoteData.mockup.ctaLabel}
-                        </button>
-
-                        <div>
-                          <span className="block text-[11px] text-[#B6AFA4]">
-                            {quoteData.mockup.statLabel}
-                          </span>
-                          <span
-                            className="font-serif text-lg font-semibold tabular-nums"
-                            style={{ color: quoteData.mockup.accentColor }}
-                          >
-                            {quoteData.mockup.statValue}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {mockupSectionIdx === 1 && (
-                    <div className="space-y-3">
-                      <p
-                        className="text-xs font-medium uppercase tracking-[0.12em]"
-                        style={{ color: quoteData.mockup.accentColor }}
-                      >
-                        {quoteData.mockup.navItems[1] ?? 'Servicios'}
-                      </p>
-                      <h4 className="font-serif text-2xl font-semibold text-[#F5EFE6]">
-                        Catálogo y solución para clientes
-                      </h4>
-                      <p className="text-sm leading-relaxed text-justify hyphens-auto text-[#D8D1C7]">
-                        {quoteData.mainProblem}
-                      </p>
-                    </div>
-                  )}
-
-                  {mockupSectionIdx >= 2 && (
-                    <div className="space-y-3">
-                      <p
-                        className="text-xs font-medium uppercase tracking-[0.12em]"
-                        style={{ color: quoteData.mockup.accentColor }}
-                      >
-                        Cobro Directo vía CoDi
-                      </p>
-                      <h4 className="font-serif text-2xl font-semibold text-[#F5EFE6]">
-                        {quoteData.mockup.codiServiceLabel}
-                      </h4>
-                      <p className="text-sm text-[#D8D1C7]">
-                        Referencia de pago sin comisiones: {quoteData.mockup.codiSampleAmountMxn}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Built-in Business CoDi Action Card */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-white/15 bg-[#15141B] p-4">
-                    <div>
-                      <p className="text-sm font-semibold text-[#F5EFE6]">
-                        {quoteData.mockup.codiServiceLabel}
-                      </p>
-                      <p className="text-xs text-[#B6AFA4]">
-                        Cobro directo CoDi · {quoteData.mockup.codiSampleAmountMxn}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setMockupCodiTriggered(true)}
-                      className="min-h-[44px] rounded-md border px-4 py-2 text-xs font-semibold transition-colors"
-                      style={{
-                        borderColor: quoteData.mockup.accentColor,
-                        color: quoteData.mockup.accentColor,
-                      }}
-                    >
-                      Cobrar vía CoDi ({quoteData.mockup.codiSampleAmountMxn})
-                    </button>
-                  </div>
-
-                  {mockupCodiTriggered && (
-                    <p className="flex items-center gap-2 text-xs text-[#48CFCB]">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>
-                        Flujo CoDi de {quoteData.mockup.brandTitle} activado en vista previa.
+                          {initials}
+                        </text>
+                      </svg>
+                      <span className="font-serif text-lg font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                        {portalConfig.mockup.brandTitle}
                       </span>
-                    </p>
-                  )}
+                    </div>
 
-                  <div
-                    className={`grid gap-4 border-t border-white/10 pt-5 ${
-                      deviceFrame === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
-                    }`}
-                  >
-                    {quoteData.mockup.features.map((feat) => (
-                      <div
-                        key={feat.title}
-                        className="flex h-full flex-col justify-between rounded-md border border-white/10 bg-[#15141B] p-4"
-                      >
-                        <h5
-                          className="font-serif text-lg font-semibold"
-                          style={{ color: quoteData.mockup.primaryColor }}
-                        >
-                          {feat.title}
-                        </h5>
-                        <p className="mt-1.5 text-xs leading-relaxed text-justify hyphens-auto text-[#D8D1C7]">
-                          {feat.description}
-                        </p>
+                    <NicheIllustration
+                      niche={niche}
+                      gold={atm.gold}
+                      accent={atm.accent}
+                      size={136}
+                    />
+
+                    <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#5A5247] dark:text-[#B6AFA4]">
+                      {nicheLabel}
+                    </p>
+                    <p className="mt-1 text-xs text-[#9A6B26] dark:text-[#E5C67E]">
+                      Atmósfera: {atm.label}
+                    </p>
+                  </div>
+
+                  {/* Right: Portal Summary, Included Services & Full-Screen Actions */}
+                  <div className="lg:col-span-8 flex flex-col justify-between gap-6">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1A756D] dark:text-[#48CFCB]">
+                        Portal Autocontenido Listo · Folio {portalConfig.folio}
+                      </p>
+                      <h4 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                        {portalConfig.mockup.heroHeadline}
+                      </h4>
+                      <p className="mt-2.5 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#B6AFA4]">
+                        {portalConfig.mockup.heroSubheadline}
+                      </p>
+
+                      {/* Services & Prices Strip */}
+                      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        {portalConfig.mockup.features.slice(0, 3).map((feat, idx) => {
+                          const price = resolveFeaturePrice(
+                            feat,
+                            idx,
+                            portalConfig.mockup.codiSampleAmountMxn,
+                            portalConfig.priorityFeature,
+                          );
+                          return (
+                            <div
+                              key={feat.title}
+                              className="flex flex-col justify-between rounded-md border border-[#C5A059]/25 bg-white dark:bg-[#15141B] p-3.5"
+                            >
+                              <span className="text-[11px] font-mono tracking-wider text-[#5A5247] dark:text-[#B6AFA4]">
+                                0{idx + 1}
+                              </span>
+                              <p className="mt-1 text-xs font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6] line-clamp-2">
+                                {feat.title}
+                              </p>
+                              <span className="mt-2 font-serif text-base font-semibold tabular-nums text-[#9A6B26] dark:text-[#E5C67E]">
+                                {price}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
-                    ))}
+
+                      <p className="mt-4 text-xs leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#B6AFA4]">
+                        Incluye ilustraciones vectoriales SVG hechas a medida, modal interactivo de cobro CoDi sin comisiones, horarios, ubicación y contacto directo por WhatsApp. Ábrelo en ventana completa para navegarlo sin recortes en celular o computadora.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                      <button
+                        type="button"
+                        onClick={handleOpenFullScreenPortal}
+                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-5 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
+                      >
+                        <span>Abrir Portal en Ventana Completa ↗</span>
+                        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDownloadHtml}
+                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059]/45 bg-transparent px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+                      >
+                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Descargar Código Listo (.html)</span>
+                      </button>
+                    </div>
+
+                    {popupBlockedNotice && fullScreenBlobUrl && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C5A059]/40 bg-[#C5A059]/10 px-4 py-3 text-xs sm:text-sm">
+                        <span className="text-[#1C1917] dark:text-[#F5EFE6]">
+                          Tu navegador bloqueó la pestaña automática. Ábrelo directamente aquí:
+                        </span>
+                        <a
+                          href={fullScreenBlobUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 font-semibold text-[#9A6B26] dark:text-[#E5C67E] underline underline-offset-4"
+                        >
+                          <span>Abrir Portal en Pestaña Nueva ↗</span>
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Tab 2: Live Customized AI Agent Chat (Strict 10-message limit per folio) */}
           {activeLabTab === 'agent' && (

@@ -34,12 +34,15 @@ interface QuoteRecord {
     heroHeadline: string;
     heroSubheadline: string;
     navItems: string[];
-    features: Array<{ title: string; description: string }>;
+    features: Array<{ title: string; description: string; priceMxn: string }>;
     ctaLabel: string;
     codiServiceLabel: string;
     codiSampleAmountMxn: string;
     statLabel: string;
     statValue: string;
+    scheduleText: string;
+    locationText: string;
+    contactText: string;
   };
   agentPersona: {
     agentName: string;
@@ -139,8 +142,34 @@ function verifyStandardWebhook(
   });
 }
 
+function parseGeminiJson<T = Record<string, unknown>>(rawText: string | undefined): T {
+  const cleaned = (rawText ?? '{}')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned || '{}') as T;
+}
+
+async function generateContentWithRetry(
+  ai: GoogleGenAI,
+  params: Parameters<GoogleGenAI['models']['generateContent']>[0],
+) {
+  try {
+    return await ai.models.generateContent(params);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/\b(500|502|503|504)\b|UNAVAILABLE|overloaded|fetch failed/i.test(msg)) {
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      return await ai.models.generateContent(params);
+    }
+    throw err;
+  }
+}
+
 function handleGeminiError(err: unknown, res: Response) {
   const message = err instanceof Error ? err.message : String(err);
+  console.error('[Gemini API error]:', message);
   if (message === 'GEMINI_API_KEY_MISSING') {
     return res.status(503).json({
       error:
@@ -212,12 +241,12 @@ Respuestas de la entrevista de 6 preguntas del cliente:
 
 Genera en español ejecutivo, claro y listo para demo en vivo:
 1. Propuesta Técnica y Cotización realista en MXN coherente con el paquete "${solutionType}", con arquitectura recomendada, tiempo estimado (en semanas) y resumen ejecutivo orientado a retorno de inversión.
-2. Configuración completa de un micro-portal web funcional personalizado para "${businessName}":
+2. Configuración completa de un micro-portal boutique personalizado para "${businessName}":
    - Colores primaryColor y accentColor en formato #RRGGBB acordes al estilo "${visualStyle}" (asegura buen contraste).
-   - Titular, subtítulo, 3 elementos de navegación, 3 tarjetas de servicios/beneficios reales (reflejando lo indicado en el punto 6 cuando aplique), botón CTA principal, un concepto concreto de cobro vía CoDi (codiServiceLabel y codiSampleAmountMxn ej. "$450 MXN") y una métrica clave del negocio.
+   - Titular editorial de alto impacto, propuesta de valor redactada por Lexy_IA en heroSubheadline, 3 elementos de navegación, 3 tarjetas de servicios/productos principales con precio realista en MXN en priceMxn (ej. "$450 MXN", reflejando los precios indicados en el punto 6 cuando existan), botón CTA principal, concepto de cobro vía CoDi (codiServiceLabel y codiSampleAmountMxn), métrica clave, y datos reales de horario (scheduleText), ubicación/cobertura (locationText) y contacto directo (contactText) sin inventar teléfonos ni direcciones físicas ficticias.
 3. Configuración del Agente de IA del negocio entrenado estrictamente con el tono "${brandTone}" y los datos reales capturados en el punto 6 ("${priorityFeature}"). Incluye 3 preguntas sugeridas relevantes para probar ese entrenamiento.`;
 
-      const response = await ai.models.generateContent({
+      const response = await generateContentWithRetry(ai, {
         model: 'gemini-4-hydrogen',
         contents: prompt,
         config: {
@@ -250,8 +279,9 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
                       properties: {
                         title: { type: Type.STRING },
                         description: { type: Type.STRING },
+                        priceMxn: { type: Type.STRING },
                       },
-                      required: ['title', 'description'],
+                      required: ['title', 'description', 'priceMxn'],
                     },
                   },
                   ctaLabel: { type: Type.STRING },
@@ -259,6 +289,9 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
                   codiSampleAmountMxn: { type: Type.STRING },
                   statLabel: { type: Type.STRING },
                   statValue: { type: Type.STRING },
+                  scheduleText: { type: Type.STRING },
+                  locationText: { type: Type.STRING },
+                  contactText: { type: Type.STRING },
                 },
                 required: [
                   'brandTitle',
@@ -274,6 +307,9 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
                   'codiSampleAmountMxn',
                   'statLabel',
                   'statValue',
+                  'scheduleText',
+                  'locationText',
+                  'contactText',
                 ],
               },
               agentPersona: {
@@ -302,7 +338,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
         },
       });
 
-      const parsed = JSON.parse((response.text ?? '{}').trim());
+      const parsed = parseGeminiJson<Record<string, any>>(response.text);
 
       const record: QuoteRecord = {
         folio,
@@ -338,20 +374,33 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
                 .filter(Boolean)
             : ['Inicio', 'Servicios', 'Pagar CoDi'],
           features: Array.isArray(parsed.mockup?.features)
-            ? parsed.mockup.features.slice(0, 3).map((f: Record<string, unknown>) => ({
+            ? parsed.mockup.features.slice(0, 3).map((f: Record<string, unknown>, idx: number) => ({
                 title: sanitizeText(f?.title, 60) || 'Atención directa',
                 description:
                   sanitizeText(f?.description, 160) ||
                   'Flujo ágil para tus clientes desde cualquier dispositivo.',
+                priceMxn:
+                  sanitizeText(f?.priceMxn, 28) ||
+                  [`$450 MXN`, `$850 MXN`, `$1,250 MXN`][idx] ||
+                  '$500 MXN',
               }))
             : [],
-          ctaLabel: sanitizeText(parsed.mockup?.ctaLabel, 36) || 'Solicitar servicio',
+          ctaLabel: sanitizeText(parsed.mockup?.ctaLabel, 48) || 'Reservar / Pagar con CoDi',
           codiServiceLabel:
             sanitizeText(parsed.mockup?.codiServiceLabel, 70) || `Reserva ${businessName}`,
           codiSampleAmountMxn:
             sanitizeText(parsed.mockup?.codiSampleAmountMxn, 24) || '$500 MXN',
           statLabel: sanitizeText(parsed.mockup?.statLabel, 48) || 'Tiempo de respuesta',
           statValue: sanitizeText(parsed.mockup?.statValue, 32) || '< 1 min',
+          scheduleText:
+            sanitizeText(parsed.mockup?.scheduleText, 140) ||
+            'Lunes a sábado · Atención bajo cita previa',
+          locationText:
+            sanitizeText(parsed.mockup?.locationText, 140) ||
+            'Atención presencial y cobertura digital en México',
+          contactText:
+            sanitizeText(parsed.mockup?.contactText, 140) ||
+            'Confirmación directa vía WhatsApp y pagos CoDi sin comisiones',
         },
         agentPersona: {
           agentName: sanitizeText(parsed.agentPersona?.agentName, 50) || `Asistente ${businessName}`,
@@ -439,7 +488,7 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
         ? `Conversación previa:\n${historyLines}\n\nCliente: ${message}`
         : `Cliente: ${message}`;
 
-      const response = await ai.models.generateContent({
+      const response = await generateContentWithRetry(ai, {
         model: 'gemini-4-hydrogen',
         contents,
         config: {
@@ -458,6 +507,55 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
         usedMessages: nextCount,
         remainingMessages: Math.max(0, MAX_DEMO_AGENT_MESSAGES - nextCount),
         limit: MAX_DEMO_AGENT_MESSAGES,
+      });
+    } catch (err) {
+      return handleGeminiError(err, res);
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 2B. CHAT FLOTANTE ESPECIALISTA DE CHAMANIA STUDIO (LEXY_IA CONCIERGE)
+  // --------------------------------------------------------------------------
+  app.post('/api/chamania-concierge', async (req: Request, res: Response) => {
+    try {
+      const message = sanitizeText(req.body?.message, 600);
+      if (!message) {
+        return res.status(400).json({ error: 'Escribe una pregunta para Lexy_IA.' });
+      }
+
+      const systemInstruction = `Eres Lexy_IA de Chamania Studio ("Ingeniería de la intención").
+Responde en español con tono sobrio, elegante y resolutivo en texto plano limpio (sin asteriscos ni Markdown), en máximo 3 líneas por respuesta.
+Contexto oficial: desarrollamos portales web, PWA + Agente de IA y Apps Android en México con cobros CoDi sin comisiones vía Pey (prototipo en vivo por $1.00 MXN); también somos creadores de Chamania · Smart Sanctuary (18 santuarios ilustrados, offline/local-first).
+Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotizador en la página (#pruebalo) o escribir directamente a alexandra.soto.sto@gmail.com.`;
+
+      const historyRaw = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
+      const historyLines = historyRaw
+        .map((item: { role?: unknown; text?: unknown }) => {
+          const role = item?.role === 'assistant' ? 'Lexy_IA' : 'Visitante';
+          const text = sanitizeText(item?.text, 400);
+          return text ? `${role}: ${text}` : '';
+        })
+        .filter(Boolean)
+        .join('\n');
+
+      const ai = getGeminiClient();
+      const contents = historyLines
+        ? `Conversación previa:\n${historyLines}\n\nVisitante: ${message}`
+        : `Visitante: ${message}`;
+
+      const response = await generateContentWithRetry(ai, {
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      return res.json({
+        reply:
+          response.text?.trim() ||
+          'Con gusto te ayudo con información de Chamania Studio. Puedes escribirnos a alexandra.soto.sto@gmail.com o iniciar tu cotización en la sección principal.',
       });
     } catch (err) {
       return handleGeminiError(err, res);

@@ -82,7 +82,7 @@ export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
     number: '01',
     title: 'Diagnóstico IA',
     description:
-      'Lexy_IA realiza una entrevista de 6 preguntas clave sobre tu negocio, metas, estilo visual y reglas operativas.',
+      'Lexy_IA te guía con preguntas clave sobre tu negocio, metas, estilo visual y reglas operativas.',
     detail: 'Menos de 2 minutos',
   },
   {

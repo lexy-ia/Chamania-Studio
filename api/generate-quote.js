@@ -228,7 +228,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
           'Atención presencial y cobertura digital en México',
         contactText:
           sanitizeText(parsed.mockup?.contactText, 140) ||
-          'Confirmación directa vía WhatsApp y pagos CoDi sin comisiones',
+          'Confirmación directa vía WhatsApp y pagos directos con CoDi',
       },
       agentPersona: {
         agentName: sanitizeText(parsed.agentPersona?.agentName, 50) || `Asistente ${businessName}`,

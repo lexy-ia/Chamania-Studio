@@ -1,4 +1,4 @@
-import { CHAMANIA_CONTACT } from '../config/contact';
+import { buildChamaniaWhatsappUrl, CHAMANIA_CONTACT } from '../config/contact';
 
 export type LexyIntent =
   | 'PRECIOS'
@@ -44,7 +44,7 @@ export function normalizeLexyQuery(raw: string): string {
 export function buildGeneralWhatsappUrl(): string {
   const message =
     'Hola Chamania Studio, vengo del sitio web y me gustaría recibir asesoría personalizada para mi proyecto.';
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  return buildChamaniaWhatsappUrl(message);
 }
 
 function escapeRegex(value: string): string {
@@ -142,7 +142,7 @@ const INTENT_RULES: Array<{
     resolve: () => ({
       intent: 'CODI',
       reply:
-        'El cotizador valida tu proyecto con un pago simbólico de $1.00 MXN vía CoDi (API de Pey) sin comisiones bancarias, desbloqueando al instante tu vista previa navegable, tu agente IA y el código HTML descargable.',
+        'El cotizador valida tu proyecto con un pago simbólico de $1.00 MXN vía CoDi (API de Pey), desbloqueando al instante tu vista previa navegable, tu agente IA y el código HTML descargable.',
       action: {
         label: 'Probar flujo ahora',
         type: 'scroll-quote',

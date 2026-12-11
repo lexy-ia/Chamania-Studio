@@ -190,7 +190,7 @@ export function BoutiquePortalPreview({
             </h1>
 
             <p
-              className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-justify hyphens-auto"
+              className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-justify"
               style={{ color: atm.muted }}
             >
               {mockup.heroSubheadline}
@@ -213,7 +213,7 @@ export function BoutiquePortalPreview({
                 }}
               >
                 <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Reservar / Pagar con CoDi · Sin comisiones</span>
+                <span>Reservar / Pagar con CoDi</span>
               </button>
 
               <div
@@ -334,7 +334,7 @@ export function BoutiquePortalPreview({
                     </h3>
 
                     <p
-                      className="mt-2.5 text-sm leading-relaxed text-justify hyphens-auto"
+                      className="mt-2.5 text-sm leading-relaxed text-justify"
                       style={{ color: atm.muted }}
                     >
                       {feat.description}
@@ -407,7 +407,7 @@ export function BoutiquePortalPreview({
                   >
                     Horarios
                   </dt>
-                  <dd className="mt-0.5 text-justify hyphens-auto" style={{ color: atm.text }}>
+                  <dd className="mt-0.5 text-justify" style={{ color: atm.text }}>
                     {info.schedule}
                   </dd>
                 </div>
@@ -418,7 +418,7 @@ export function BoutiquePortalPreview({
                   >
                     Ubicación y Cobertura
                   </dt>
-                  <dd className="mt-0.5 text-justify hyphens-auto" style={{ color: atm.text }}>
+                  <dd className="mt-0.5 text-justify" style={{ color: atm.text }}>
                     {info.location}
                   </dd>
                 </div>
@@ -429,7 +429,7 @@ export function BoutiquePortalPreview({
                   >
                     Contacto Directo
                   </dt>
-                  <dd className="mt-0.5 text-justify hyphens-auto" style={{ color: atm.text }}>
+                  <dd className="mt-0.5 text-justify" style={{ color: atm.text }}>
                     {info.contact}
                   </dd>
                 </div>
@@ -617,16 +617,16 @@ export function BoutiquePortalPreview({
                 className="text-xs tracking-wide tabular-nums"
                 style={{ color: atm.muted }}
               >
-                Folio {config.folio} · Sin comisiones bancarias
+                Folio {config.folio} · Pago directo CoDi
               </span>
             </div>
 
             <p
-              className="mb-5 text-xs leading-relaxed text-justify hyphens-auto"
+              className="mb-5 text-xs leading-relaxed text-justify"
               style={{ color: atm.muted }}
             >
               QR CoDi de demostración para mostrar a tus clientes o socios cómo funciona el cobro
-              inmediato sin comisiones en tu portal en producción.
+              inmediato en tu portal en producción.
             </p>
 
             <button

@@ -167,7 +167,7 @@ export function resolveScheduleLocationContact(config: SharedPortalConfig): {
 
   const contact =
     m.contactText?.trim() ||
-    'Confirmación inmediata vía WhatsApp y cobros directos CoDi sin comisiones';
+    'Confirmación inmediata vía WhatsApp y pagos directos con CoDi';
 
   return { schedule, location, contact };
 }
@@ -528,7 +528,6 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
       max-width: 40rem;
       margin: 0 0 32px;
       text-align: justify;
-      hyphens: auto;
     }
     .hero-grid {
       display: grid;
@@ -657,7 +656,6 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
       font-size: 0.9rem;
       color: var(--muted);
       text-align: justify;
-      hyphens: auto;
     }
     .contact-panel {
       background: var(--surface);
@@ -680,7 +678,7 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
       text-transform: uppercase;
       color: var(--gold-text);
     }
-    .info-item p { margin: 2px 0 0; font-size: 0.92rem; color: var(--text); text-align: justify; hyphens: auto; }
+    .info-item p { margin: 2px 0 0; font-size: 0.92rem; color: var(--text); text-align: justify; }
     .assistant-box {
       margin-top: 28px;
       background: var(--surface);
@@ -814,7 +812,7 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
               data-service="${codiLabel}"
               data-amount="${codiAmount}"
             >
-              Reservar / Pagar con CoDi · Sin comisiones
+              Reservar / Pagar con CoDi
             </button>
             <div class="stat-inline">
               <small>${statLabel}</small>
@@ -874,7 +872,7 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
 
       <div class="assistant-box">
         <p class="kicker" style="margin-bottom:6px;">Asistente Virtual · Vista Demostrativa</p>
-        <p style="margin:0;font-size:0.94rem;text-align:justify;hyphens:auto;color:var(--muted);">${greeting}</p>
+        <p style="margin:0;font-size:0.94rem;text-align:justify;color:var(--muted);">${greeting}</p>
         <div class="demo-chat-row">
           <input id="demo-question" class="demo-input" type="text" placeholder="Escribe una consulta sobre ${firstFeatureTitle}..." />
           <button type="button" id="demo-ask-btn" class="btn">Simular consulta</button>
@@ -912,10 +910,10 @@ export function generateStandalonePortalHtml(config: SharedPortalConfig): string
 
       <div class="modal-qr-wrap">
         <div id="codi-qr-slot">${defaultQrSvg}</div>
-        <span style="font-size:0.74rem;letter-spacing:0.08em;color:var(--muted);font-variant-numeric:tabular-nums;">Folio ${folio} · Sin comisiones bancarias</span>
+        <span style="font-size:0.74rem;letter-spacing:0.08em;color:var(--muted);font-variant-numeric:tabular-nums;">Folio ${folio} · Pago directo CoDi</span>
       </div>
 
-      <p style="margin:0 0 16px;font-size:0.82rem;color:var(--muted);text-align:justify;hyphens:auto;">
+      <p style="margin:0 0 16px;font-size:0.82rem;color:var(--muted);text-align:justify;">
         QR CoDi de demostración para ${businessName}. Al activar tu versión en producción con Chamania Studio, este modal genera cobros reales al instante vía Banxico / Pey.
       </p>
       <button type="button" id="codi-modal-done" class="btn" style="width:100%;">Cerrar vista de cobro</button>

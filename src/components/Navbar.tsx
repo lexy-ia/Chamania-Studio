@@ -8,8 +8,9 @@ import {
   FileText,
   Sun,
   Moon,
+  MessageCircle,
 } from 'lucide-react';
-import { CHAMANIA_CONTACT } from '../config/contact';
+import { buildChamaniaWhatsappUrl, CHAMANIA_CONTACT } from '../config/contact';
 
 interface NavbarProps {
   isDark: boolean;
@@ -39,8 +40,8 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-white/94 backdrop-blur-md dark:bg-[#0D0C10]/94">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-[#FAF8F3]/85 backdrop-blur-md dark:bg-[#0D0C10]/85">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           {/* Left: [Logo] CHAMANIA | Ingeniería de la intención */}
           <a
             href="#inicio"
@@ -222,6 +223,17 @@ export function Navbar({
               </p>
               <div className="mt-3 space-y-2.5 text-sm">
                 <a
+                  href={buildChamaniaWhatsappUrl(
+                    'Hola Chamania Studio, vengo del sitio web y quiero platicar sobre mi proyecto.',
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[40px] items-center gap-2.5 text-[#1C1917] dark:text-[#F5EFE6] hover:text-[#9A6B26] dark:hover:text-[#C5A059]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0 text-[#9A6B26] dark:text-[#C5A059]" aria-hidden="true" />
+                  <span className="tabular-nums">{CHAMANIA_CONTACT.whatsappDisplay}</span>
+                </a>
+                <a
                   href={`mailto:${CHAMANIA_CONTACT.email}`}
                   className="flex min-h-[40px] items-center gap-2.5 text-[#1C1917] dark:text-[#F5EFE6] hover:text-[#9A6B26] dark:hover:text-[#E5C67E]"
                 >
@@ -244,7 +256,7 @@ export function Navbar({
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[36px] items-center gap-1.5 py-1 hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
                   >
-                    <ExternalLink className="h-3.5 w-3.5 text-[#1A756D] dark:text-[#48CFCB]" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5 text-[#9A6B26] dark:text-[#C5A059]" aria-hidden="true" />
                     <span>Facebook</span>
                   </a>
                 </div>

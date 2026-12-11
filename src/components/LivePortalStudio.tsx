@@ -12,7 +12,11 @@ import {
   Copy,
   MessageCircle,
 } from 'lucide-react';
-import { INDUSTRY_PRESETS, type IndustryPreset } from '../config/contact';
+import {
+  buildChamaniaWhatsappUrl,
+  INDUSTRY_PRESETS,
+  type IndustryPreset,
+} from '../config/contact';
 import {
   encodePortalConfigToQuery,
   generateStandalonePortalHtml,
@@ -113,7 +117,7 @@ const BASE_QUESTIONS: QuestionSpec[] = [
         value: 'Landing & Cobro CoDi',
         label: 'Landing & Cobro CoDi',
         description:
-          'Página web clara con tus servicios y botón directo para cobrar sin comisiones por tarjeta.',
+          'Página web clara con tus servicios y botón directo para recibir pagos al instante con CoDi.',
       },
       {
         value: 'PWA + Agente de IA',
@@ -214,8 +218,8 @@ function getQuestionForStep(step: number, currentAnswers: string[]): QuestionSpe
     choices: [
       {
         value: 'Cobros CoDi',
-        label: 'Cobros CoDi sin comisiones',
-        description: 'Recibe pagos directos a tu cuenta bancaria al instante sin comisión por tarjeta.',
+        label: 'Cobros directos con CoDi',
+        description: 'Recibe pagos directos en tu cuenta bancaria al instante desde tu portal.',
       },
       {
         value: 'Catálogo',
@@ -239,7 +243,7 @@ function buildWhatsappHandoffUrl(quote: QuotePayload): string {
     `• Paquete elegido: ${quote.solutionType}`,
     `• Inversión estimada: ${quote.quote.totalInvestmentMxn}`,
   ].join('\n');
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  return buildChamaniaWhatsappUrl(message);
 }
 
 export function LivePortalStudio() {
@@ -726,14 +730,14 @@ export function LivePortalStudio() {
   return (
     <section
       id="pruebalo"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+      className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#1A756D] dark:text-[#48CFCB]">
+        <div>
+          <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
             Demo en Vivo · Generador Chamania
           </p>
-          <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+          <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
             Crea y prueba tu portal ahora mismo
           </h2>
         </div>
@@ -742,7 +746,7 @@ export function LivePortalStudio() {
           <button
             type="button"
             onClick={resetStudio}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#C5A059]/45 px-4 py-2 text-xs font-medium text-[#5A5247] dark:text-[#E5C67E] transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#C5A059]/30 px-3.5 py-2 text-xs font-medium text-[#6B6257] dark:text-[#E5C67E] transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reiniciar entrevista</span>
@@ -751,41 +755,41 @@ export function LivePortalStudio() {
       </div>
 
       {/* 5-Step Indicator Strip */}
-      <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2 sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+      <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5 text-[#6B6257] dark:text-[#9E9689]">
         <span className={activeStep === 1 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           1. Entrevista con Lexy_IA
         </span>
-        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
         <span className={activeStep === 2 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           2. Cotización aproximada
         </span>
-        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
         <span className={activeStep === 3 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           3. Activación CoDi ($1.00MXN)
         </span>
-        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
-        <span className={activeStep === 4 ? 'font-semibold text-[#1A756D] dark:text-[#48CFCB]' : ''}>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
+        <span className={activeStep === 4 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           4. Estudio de Entrega Chamania
         </span>
-        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]">·</span>
-        <span className={activeStep === 4 ? 'font-medium text-[#1A756D] dark:text-[#48CFCB]' : ''}>
+        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
+        <span className={activeStep === 4 ? 'font-medium text-[#9A6B26] dark:text-[#C5A059]' : ''}>
           5. Seguimiento vía whatsapp para personalizar
         </span>
       </div>
 
       {/* 4 Quick-Start Industry Buttons */}
       <div className="mt-8">
-        <p className="text-xs font-medium text-[#5A5247] dark:text-[#B6AFA4]">
+        <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
           Inicio rápido por industria (prueba con 1 clic):
         </p>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {INDUSTRY_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
               disabled={generatingQuote}
               onClick={() => handleIndustryPreset(preset)}
-              className="flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#C5A059]/40 bg-white/85 dark:bg-[#15141B] px-4 py-2.5 text-left text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
+              className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 px-4 py-2.5 text-left text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] backdrop-blur-xs transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
             >
               <span className="truncate">{preset.label}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" aria-hidden="true" />
@@ -797,13 +801,13 @@ export function LivePortalStudio() {
       {/* PASO 1: ENTREVISTA CON LEXY_IA */}
       <div
         id="lexy-chat-box"
-        className="mt-6 scroll-mt-24 rounded-lg border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-4 sm:p-7"
+        className="mt-8 scroll-mt-24 rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-5 sm:p-7 backdrop-blur-xs"
       >
         <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3">
-          <p className="font-serif text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
+          <p className="font-serif text-lg sm:text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
             Lexy_IA · Consultora de Arquitectura Chamania
           </p>
-          <span className="text-xs font-medium text-[#5A5247] dark:text-[#B6AFA4] tabular-nums">
+          <span className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689] tabular-nums">
             {stepIndex < 6 ? `Pregunta ${stepIndex + 1}` : 'Entrevista completada'}
           </span>
         </div>
@@ -818,10 +822,10 @@ export function LivePortalStudio() {
               className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-md px-4 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[85%] rounded-xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-[#C5A059] font-medium text-[#0D0C10]'
-                    : 'border border-[#C5A059]/20 bg-[#FAF8F3] dark:bg-[#0D0C10] text-[#1C1917] dark:text-[#F5EFE6]'
+                    : 'border border-[#C5A059]/20 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 text-[#1C1917] dark:text-[#F5EFE6]'
                 }`}
               >
                 {msg.text}
@@ -830,7 +834,7 @@ export function LivePortalStudio() {
           ))}
 
           {generatingQuote && (
-            <div className="flex items-center gap-2.5 pt-2 text-sm text-[#1A756D] dark:text-[#48CFCB]">
+            <div className="flex items-center gap-2.5 pt-2 text-xs sm:text-sm text-[#9A6B26] dark:text-[#C5A059]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               <span>Generando propuesta técnica, arquitectura y portal con Gemini...</span>
             </div>
@@ -844,7 +848,7 @@ export function LivePortalStudio() {
               {currentQuestion.choices.length > 0 && (
                 <div className="mb-4">
                   {currentQuestion.helperLabel && (
-                    <p className="mb-2.5 text-xs font-medium text-[#5A5247] dark:text-[#B6AFA4]">
+                    <p className="mb-2.5 text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
                       {currentQuestion.helperLabel}
                     </p>
                   )}
@@ -854,7 +858,7 @@ export function LivePortalStudio() {
                         key={choice.value}
                         type="button"
                         onClick={() => submitCurrentAnswer(choice.value)}
-                        className="group flex flex-col justify-between rounded-lg border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] p-3.5 text-left transition-colors hover:border-[#C5A059] hover:bg-white dark:hover:bg-[#1A1822] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+                        className="group flex flex-col justify-between rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-3.5 text-left transition-colors hover:border-[#C5A059] hover:bg-white dark:hover:bg-[#1A1822] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs sm:text-sm font-semibold text-[#1C1917] dark:text-[#E5C67E] group-hover:text-[#9A6B26] dark:group-hover:text-[#F5EFE6]">
@@ -868,7 +872,7 @@ export function LivePortalStudio() {
                               {choice.swatches.map((hex) => (
                                 <span
                                   key={hex}
-                                  className="h-5 w-5 rounded-full border border-black/15 dark:border-white/25 shadow-xs"
+                                  className="h-5 w-5 rounded-full border border-black/15 dark:border-white/25"
                                   style={{ backgroundColor: hex }}
                                 />
                               ))}
@@ -880,7 +884,7 @@ export function LivePortalStudio() {
                             />
                           )}
                         </div>
-                        <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#5A5247] dark:text-[#B6AFA4]">
+                        <p className="mt-1.5 text-[11px] sm:text-xs font-normal leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
                           {choice.description}
                         </p>
                       </button>
@@ -902,11 +906,11 @@ export function LivePortalStudio() {
                   value={answerInput}
                   onChange={(e) => setAnswerInput(e.target.value)}
                   placeholder={currentQuestion.placeholder}
-                  className="min-h-[44px] flex-1 rounded-md border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] px-4 py-2 text-sm text-[#1C1917] dark:text-[#F5EFE6] placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
+                  className="min-h-[44px] flex-1 rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 text-sm text-[#1C1917] dark:text-[#F5EFE6] placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#C5A059] px-6 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
                 >
                   <span>Responder</span>
                   <Send className="h-4 w-4" aria-hidden="true" />
@@ -935,10 +939,10 @@ export function LivePortalStudio() {
 
       {/* PROPUESTA TÉCNICA Y COTIZACIÓN */}
       {quoteData && (
-        <div className="mt-6 rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-6 sm:p-8">
+        <div className="mt-8 rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#C5A059]/20 pb-4">
             <div>
-              <p className="text-xs font-medium text-[#1A756D] dark:text-[#48CFCB]">
+              <p className="text-xs font-medium text-[#9A6B26] dark:text-[#C5A059]">
                 {quoteData.businessName} · {quoteData.solutionType}
               </p>
               <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
@@ -946,8 +950,8 @@ export function LivePortalStudio() {
               </h3>
             </div>
             <div className="text-left sm:text-right">
-              <span className="block text-xs text-[#5A5247] dark:text-[#B6AFA4]">Folio único</span>
-              <span className="font-mono text-base font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
+              <span className="block text-[11px] text-[#6B6257] dark:text-[#9E9689]">Folio único</span>
+              <span className="font-mono text-sm font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
                 {quoteData.folio}
               </span>
             </div>
@@ -955,19 +959,19 @@ export function LivePortalStudio() {
 
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
             <div>
-              <p className="text-xs text-[#5A5247] dark:text-[#B6AFA4]">Arquitectura recomendada</p>
-              <p className="mt-1 text-sm sm:text-base font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Arquitectura recomendada</p>
+              <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
                 {quoteData.quote.recommendedArchitecture}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#5A5247] dark:text-[#B6AFA4]">Tiempo estimado</p>
-              <p className="mt-1 text-sm sm:text-base font-medium text-[#1C1917] dark:text-[#F5EFE6] tabular-nums">
+              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Tiempo estimado</p>
+              <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] tabular-nums">
                 {quoteData.quote.estimatedTimeline}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#5A5247] dark:text-[#B6AFA4]">Inversión total</p>
+              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Inversión total</p>
               <p className="mt-1 font-serif text-2xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
                 {quoteData.quote.totalInvestmentMxn}
               </p>
@@ -975,21 +979,21 @@ export function LivePortalStudio() {
           </div>
 
           <div className="mt-5 border-t border-[#C5A059]/15 pt-4">
-            <p className="text-xs text-left text-[#5A5247] dark:text-[#B6AFA4]">Resumen ejecutivo</p>
-            <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+            <p className="text-xs font-normal text-left text-[#6B6257] dark:text-[#9E9689]">Resumen ejecutivo</p>
+            <p className="mt-1.5 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#5A5247] dark:text-[#B6AFA4]">
               {quoteData.quote.executiveSummary}
             </p>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 border-t border-[#C5A059]/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs sm:text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+            <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
               ¿Quieres platicar directamente para concretar alcances, tiempos y arranque?
             </p>
             <a
               href={buildWhatsappHandoffUrl(quoteData)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-5 py-2 text-xs sm:text-sm font-semibold text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10]"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059]/40 bg-transparent px-5 py-2 text-xs sm:text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:bg-[#C5A059] hover:text-[#0D0C10]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Platicar por WhatsApp</span>
@@ -1000,16 +1004,16 @@ export function LivePortalStudio() {
 
       {/* PASO 2: ACTIVACIÓN CON CODI ($1.00 MXN VÍA PEY) */}
       {quoteData && paymentStatus !== 'PAID' && (
-        <div className="mt-6 rounded-lg border border-[#C5A059] bg-white dark:bg-[#15141B] p-6 sm:p-8">
+        <div className="mt-8 rounded-2xl border border-[#C5A059]/35 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#E5C67E]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#C5A059]">
               Paso 2 · Cobro Push CoDi vía API de Pey
             </p>
             <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
               Activa tu Prototipo Funcional en Vivo ($1.00 MXN vía CoDi)
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
-              Recibe la notificación push directamente en tu app bancaria sin comisiones y
+            <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+              Recibe la notificación push directamente en tu app bancaria y
               desbloquea al instante tu portal web editable y tu agente de IA entrenado.
             </p>
           </div>
@@ -1022,7 +1026,7 @@ export function LivePortalStudio() {
               <div className="flex-1 max-w-xs">
                 <label
                   htmlFor="inline-codi-phone"
-                  className="block text-sm font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
+                  className="block text-xs font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
                 >
                   Número celular a 10 dígitos
                 </label>
@@ -1034,15 +1038,15 @@ export function LivePortalStudio() {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="Ej. 5512345678"
-                  className="mt-2 min-h-[44px] w-full rounded-md border border-[#C5A059]/45 bg-[#FAF8F3] dark:bg-[#0D0C10] px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
 
-              <div className="flex flex-col items-start sm:pt-7">
+              <div className="flex flex-col items-start sm:pt-6">
                 <button
                   type="submit"
                   disabled={submittingCharge}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
                 >
                   {submittingCharge ? (
                     <>
@@ -1061,7 +1065,7 @@ export function LivePortalStudio() {
                   type="button"
                   onClick={handleSimulateWebhook}
                   disabled={simulatingPay}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-start text-xs font-medium text-[#1A756D] dark:text-[#48CFCB] underline underline-offset-4 transition-opacity hover:opacity-80 disabled:opacity-60"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-start text-xs font-medium text-[#9A6B26] dark:text-[#C5A059] underline underline-offset-4 transition-opacity hover:opacity-80 disabled:opacity-60"
                 >
                   {simulatingPay
                     ? 'Confirmando webhook...'
@@ -1070,18 +1074,18 @@ export function LivePortalStudio() {
               </div>
             </form>
           ) : (
-            <div className="mt-6 rounded-md border border-[#1A756D]/35 dark:border-[#48CFCB]/35 bg-[#F3EFE6] dark:bg-[#161D22] p-5">
+            <div className="mt-6 rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <Loader2
-                    className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#1A756D] dark:text-[#48CFCB]"
+                    className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#C5A059]"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm sm:text-base font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                    <p className="text-sm font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                       Solicitud enviada a tu app bancaria. Esperando confirmación de pago...
                     </p>
-                    <p className="mt-1 text-xs text-[#5A5247] dark:text-[#B6AFA4] tabular-nums">
+                    <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
                       Celular: {phoneNumber} · Folio: {quoteData.folio} · Monto: $1.00 MXN
                     </p>
                   </div>
@@ -1091,7 +1095,7 @@ export function LivePortalStudio() {
                   type="button"
                   onClick={handleSimulateWebhook}
                   disabled={simulatingPay}
-                  className="inline-flex min-h-[44px] items-center justify-center px-2 py-2 text-xs font-medium text-[#1A756D] dark:text-[#48CFCB] underline underline-offset-4 whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center justify-center px-2 py-2 text-xs font-medium text-[#9A6B26] dark:text-[#C5A059] underline underline-offset-4 whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 disabled:opacity-60"
                 >
                   {simulatingPay
                     ? 'Confirmando webhook...'
@@ -1111,15 +1115,14 @@ export function LivePortalStudio() {
 
       {/* PASO 3: ESTUDIO DE ENTREGA CHAMANIA (DESBLOQUEADO CON PAID) */}
       {quoteData && paymentStatus === 'PAID' && (
-        <div className="mt-6 rounded-lg border border-[#1A756D]/45 dark:border-[#48CFCB]/45 bg-white dark:bg-[#15141B] p-6 sm:p-8">
-          {/* Jade Verification Seal + Immediate Delivery Actions */}
+        <div className="mt-8 rounded-2xl border border-[#C5A059]/35 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#C5A059]/20 pb-5">
             <div>
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#1A756D] dark:text-[#48CFCB]">
-                <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
+                <ShieldCheck className="h-5 w-5 shrink-0 text-[#C5A059]" aria-hidden="true" />
                 <span>Estudio de Entrega Chamania · Pago CoDi Confirmado</span>
               </div>
-              <p className="mt-1 text-xs text-[#5A5247] dark:text-[#B6AFA4] tabular-nums">
+              <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
                 Transacción CoDi: {transactionId} · Folio: {quoteData.folio}
               </p>
             </div>
@@ -1129,7 +1132,7 @@ export function LivePortalStudio() {
                 href={buildWhatsappHandoffUrl(quoteData)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Solicitar arranque formal por WhatsApp</span>
@@ -1138,7 +1141,7 @@ export function LivePortalStudio() {
               <button
                 type="button"
                 onClick={() => void handleSharePortal()}
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-4 py-2 text-xs sm:text-sm font-medium text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10]"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059]/30 bg-transparent px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
               >
                 {copiedShare ? (
                   <>
@@ -1156,7 +1159,7 @@ export function LivePortalStudio() {
           </div>
 
           {sharedUrl && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#48CFCB]/35 bg-[#F3EFE6] dark:bg-[#161D22] px-4 py-3 text-xs sm:text-sm">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 px-4 py-3 text-xs sm:text-sm">
               <span className="truncate text-[#1C1917] dark:text-[#F5EFE6]">
                 Enlace listo para abrir en modo pantalla completa desde cualquier celular.
               </span>
@@ -1174,14 +1177,14 @@ export function LivePortalStudio() {
 
           {/* Delivery Tabs */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex w-full sm:w-auto rounded-md border border-[#C5A059]/30 bg-[#FAF8F3] dark:bg-[#0D0C10] p-1">
+            <div className="inline-flex w-full sm:w-auto rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 p-1">
               <button
                 type="button"
                 onClick={() => setActiveLabTab('mockup')}
-                className={`min-h-[44px] flex-1 sm:flex-initial rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[42px] flex-1 sm:flex-initial rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   activeLabTab === 'mockup'
                     ? 'bg-[#C5A059] text-[#0D0C10]'
-                    : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                    : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
                 }`}
               >
                 Tu Portal Web en Vivo
@@ -1189,10 +1192,10 @@ export function LivePortalStudio() {
               <button
                 type="button"
                 onClick={() => setActiveLabTab('agent')}
-                className={`min-h-[44px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-md px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[42px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                   activeLabTab === 'agent'
                     ? 'bg-[#C5A059] text-[#0D0C10]'
-                    : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                    : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
                 }`}
               >
                 <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1218,14 +1221,14 @@ export function LivePortalStudio() {
             const nicheLabel = getNicheDisplayLabel(niche);
 
             return (
-              <div className="mt-6 rounded-xl border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] p-6 sm:p-8">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="mt-6 rounded-2xl border border-[#C5A059]/25 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/60 p-6 sm:p-7 backdrop-blur-xs">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center">
                   {/* Left: Editorial Visual Badge & SVG Artwork Preview */}
-                  <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-lg border border-[#C5A059]/25 bg-white dark:bg-[#15141B] px-5 py-6 text-center">
+                  <div className="md:col-span-5 flex flex-col items-center justify-center rounded-2xl border border-[#C5A059]/20 bg-white/80 dark:bg-[#15141B]/75 px-5 py-6 text-center">
                     <div className="mb-3 flex items-center gap-2.5">
                       <svg
-                        width="34"
-                        height="34"
+                        width="32"
+                        height="32"
                         viewBox="0 0 38 38"
                         fill="none"
                         aria-hidden="true"
@@ -1266,32 +1269,32 @@ export function LivePortalStudio() {
                       niche={niche}
                       gold={atm.gold}
                       accent={atm.accent}
-                      size={136}
+                      size={128}
                     />
 
-                    <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#5A5247] dark:text-[#B6AFA4]">
+                    <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B6257] dark:text-[#9E9689]">
                       {nicheLabel}
                     </p>
-                    <p className="mt-1 text-xs text-[#9A6B26] dark:text-[#E5C67E]">
+                    <p className="mt-1 text-xs text-[#9A6B26] dark:text-[#C5A059]">
                       Atmósfera: {atm.label}
                     </p>
                   </div>
 
                   {/* Right: Portal Summary, Included Services & Full-Screen Actions */}
-                  <div className="lg:col-span-8 flex flex-col justify-between gap-6">
+                  <div className="md:col-span-7 flex flex-col justify-between gap-6">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1A756D] dark:text-[#48CFCB]">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#9A6B26] dark:text-[#C5A059]">
                         Portal Autocontenido Listo · Folio {portalConfig.folio}
                       </p>
-                      <h4 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                      <h4 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                         {portalConfig.mockup.heroHeadline}
                       </h4>
-                      <p className="mt-2.5 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#B6AFA4]">
+                      <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
                         {portalConfig.mockup.heroSubheadline}
                       </p>
 
                       {/* Services & Prices Strip */}
-                      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                         {portalConfig.mockup.features.slice(0, 3).map((feat, idx) => {
                           const price = resolveFeaturePrice(
                             feat,
@@ -1302,15 +1305,15 @@ export function LivePortalStudio() {
                           return (
                             <div
                               key={feat.title}
-                              className="flex flex-col justify-between rounded-md border border-[#C5A059]/25 bg-white dark:bg-[#15141B] p-3.5"
+                              className="flex flex-col justify-between rounded-xl border border-[#C5A059]/20 bg-white/80 dark:bg-[#15141B]/75 p-3"
                             >
-                              <span className="text-[11px] font-mono tracking-wider text-[#5A5247] dark:text-[#B6AFA4]">
+                              <span className="text-[11px] font-mono tracking-wider text-[#6B6257] dark:text-[#9E9689]">
                                 0{idx + 1}
                               </span>
-                              <p className="mt-1 text-xs font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6] line-clamp-2">
+                              <p className="mt-1 text-xs font-medium text-left text-[#1C1917] dark:text-[#F5EFE6] line-clamp-2">
                                 {feat.title}
                               </p>
-                              <span className="mt-2 font-serif text-base font-semibold tabular-nums text-[#9A6B26] dark:text-[#E5C67E]">
+                              <span className="mt-1.5 font-serif text-sm font-semibold tabular-nums text-[#9A6B26] dark:text-[#E5C67E]">
                                 {price}
                               </span>
                             </div>
@@ -1318,8 +1321,8 @@ export function LivePortalStudio() {
                         })}
                       </div>
 
-                      <p className="mt-4 text-xs leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#B6AFA4]">
-                        Incluye ilustraciones vectoriales SVG hechas a medida, modal interactivo de cobro CoDi sin comisiones, horarios, ubicación y contacto directo por WhatsApp. Ábrelo en ventana completa para navegarlo sin recortes en celular o computadora.
+                      <p className="mt-4 text-xs font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#9E9689]">
+                        Incluye ilustraciones vectoriales SVG hechas a medida, modal interactivo de cobro CoDi, horarios, ubicación y contacto directo por WhatsApp. Ábrelo en ventana completa para navegarlo sin recortes en celular o computadora.
                       </p>
                     </div>
 
@@ -1327,7 +1330,7 @@ export function LivePortalStudio() {
                       <button
                         type="button"
                         onClick={handleOpenFullScreenPortal}
-                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-5 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
+                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-5 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
                       >
                         <span>Abrir Portal en Ventana Completa ↗</span>
                         <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1336,7 +1339,7 @@ export function LivePortalStudio() {
                       <button
                         type="button"
                         onClick={handleDownloadHtml}
-                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059]/45 bg-transparent px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+                        className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059]/30 bg-transparent px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
                       >
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Descargar Código Listo (.html)</span>
@@ -1344,7 +1347,7 @@ export function LivePortalStudio() {
                     </div>
 
                     {popupBlockedNotice && fullScreenBlobUrl && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C5A059]/40 bg-[#C5A059]/10 px-4 py-3 text-xs sm:text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C5A059]/30 bg-[#C5A059]/10 px-4 py-3 text-xs sm:text-sm">
                         <span className="text-[#1C1917] dark:text-[#F5EFE6]">
                           Tu navegador bloqueó la pestaña automática. Ábrelo directamente aquí:
                         </span>
@@ -1366,24 +1369,18 @@ export function LivePortalStudio() {
 
           {/* Tab 2: Live Customized AI Agent Chat (Strict 10-message limit per folio) */}
           {activeLabTab === 'agent' && (
-            <div className="mt-6 rounded-md border border-[#C5A059]/25 bg-[#FAF8F3] dark:bg-[#0D0C10] p-4 sm:p-6">
+            <div className="mt-6 rounded-2xl border border-[#C5A059]/25 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5 sm:p-6 backdrop-blur-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C5A059]/20 pb-3">
                 <div>
-                  <h4 className="font-serif text-xl font-semibold text-left text-[#9A6B26] dark:text-[#E5C67E]">
+                  <h4 className="font-serif text-lg sm:text-xl font-semibold text-left text-[#9A6B26] dark:text-[#E5C67E]">
                     {quoteData.agentPersona.agentName}
                   </h4>
-                  <p className="text-xs text-[#5A5247] dark:text-[#B6AFA4]">
+                  <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
                     Asistente entrenado para {quoteData.businessName} · Tono: {quoteData.brandTone}
                   </p>
                 </div>
-                <span
-                  className={`font-mono text-xs font-medium tabular-nums ${
-                    remainingAgentMessages <= 2
-                      ? 'text-[#9A6B26] dark:text-[#E5C67E]'
-                      : 'text-[#1A756D] dark:text-[#48CFCB]'
-                  }`}
-                >
-                  {remainingAgentMessages}/{MAX_DEMO_AGENT_MESSAGES} mensajes de demostración disponibles
+                <span className="font-mono text-xs font-normal tabular-nums text-[#9A6B26] dark:text-[#E5C67E]">
+                  {remainingAgentMessages}/{MAX_DEMO_AGENT_MESSAGES} mensajes de demostración
                 </span>
               </div>
 
@@ -1397,10 +1394,10 @@ export function LivePortalStudio() {
                     className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-md px-4 py-2.5 text-sm leading-relaxed ${
+                      className={`max-w-[85%] rounded-xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
                         m.role === 'user'
-                          ? 'bg-[#1A756D] dark:bg-[#48CFCB] font-medium text-white dark:text-[#0D0C10]'
-                          : 'border border-[#C5A059]/20 bg-white dark:bg-[#15141B] text-[#1C1917] dark:text-[#F5EFE6]'
+                          ? 'bg-[#C5A059] font-medium text-[#0D0C10]'
+                          : 'border border-[#C5A059]/20 bg-white/80 dark:bg-[#15141B]/75 text-[#1C1917] dark:text-[#F5EFE6]'
                       }`}
                     >
                       {m.text}
@@ -1408,7 +1405,7 @@ export function LivePortalStudio() {
                   </div>
                 ))}
                 {agentLoading && (
-                  <div className="flex items-center gap-2 text-xs text-[#1A756D] dark:text-[#48CFCB]">
+                  <div className="flex items-center gap-2 text-xs text-[#9A6B26] dark:text-[#C5A059]">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                     <span>Escribiendo respuesta...</span>
                   </div>
@@ -1424,7 +1421,7 @@ export function LivePortalStudio() {
                         type="button"
                         onClick={() => void sendAgentMessage(q)}
                         disabled={agentLoading}
-                        className="min-h-[40px] rounded-md border border-[#C5A059]/35 bg-white dark:bg-[#15141B] px-3 py-1.5 text-xs text-[#1C1917] dark:text-[#D8D1C7] transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
+                        className="min-h-[40px] rounded-xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/70 px-3.5 py-1.5 text-xs font-normal text-[#1C1917] dark:text-[#D8D1C7] transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
                       >
                         {q}
                       </button>
@@ -1443,12 +1440,12 @@ export function LivePortalStudio() {
                       value={agentInput}
                       onChange={(e) => setAgentInput(e.target.value)}
                       placeholder={`Escribe como un cliente de ${quoteData.businessName}...`}
-                      className="min-h-[44px] flex-1 rounded-md border border-[#C5A059]/35 bg-white dark:bg-[#15141B] px-4 py-2 text-sm text-[#1C1917] dark:text-[#F5EFE6] placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
+                      className="min-h-[44px] flex-1 rounded-xl border border-[#C5A059]/25 bg-white/85 dark:bg-[#15141B]/80 px-4 py-2 text-sm text-[#1C1917] dark:text-[#F5EFE6] placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={agentLoading}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-5 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
                     >
                       <span>Probar</span>
                       <Send className="h-4 w-4" aria-hidden="true" />
@@ -1456,12 +1453,12 @@ export function LivePortalStudio() {
                   </form>
                 </>
               ) : (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-md border border-[#C5A059]/45 bg-white dark:bg-[#15141B] p-4">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#C5A059]/30 bg-white/75 dark:bg-[#15141B]/75 p-4">
                   <div>
                     <p className="text-sm font-semibold text-left text-[#9A6B26] dark:text-[#E5C67E]">
                       Límite de demostración alcanzado (0/10 mensajes disponibles)
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+                    <p className="mt-1 text-xs font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#B6AFA4]">
                       Has completado los 10 mensajes incluidos para probar el cerebro de tu agente.
                       Activa tu versión ilimitada en producción con dominio propio y cobros CoDi reales.
                     </p>
@@ -1470,7 +1467,7 @@ export function LivePortalStudio() {
                     href={buildWhatsappHandoffUrl(quoteData)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#C5A059] px-4 py-2 text-xs font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C5A059] px-4 py-2 text-xs font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Activar versión ilimitada por WhatsApp</span>

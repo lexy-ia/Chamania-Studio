@@ -9,6 +9,8 @@ export const CHAMANIA_CONTACT = {
   tagline: 'Diseña el portal digital que tu negocio necesita',
   email: 'alexandra.soto.sto@gmail.com',
   supportEmail: 'alexandra.soto.sto@gmail.com',
+  whatsappNumber: '527299583938',
+  whatsappDisplay: '+52 729 958 3938',
   instagramHandle: '@chamania.studio',
   instagramUrl: 'https://instagram.com/chamania.studio',
   facebookName: 'Chamania Studio',
@@ -25,6 +27,10 @@ export const CHAMANIA_CONTACT = {
     './assets/aistudio/Screenshot_2026-12-06-08-26-45-45_b6d69dec8d8c703d95d4b75600d371ba_7d86f0e7.jpg',
 } as const;
 
+export function buildChamaniaWhatsappUrl(message: string): string {
+  return `https://wa.me/${CHAMANIA_CONTACT.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 export interface ServiceCardData {
   id: string;
   tag: string;
@@ -40,7 +46,7 @@ export const SERVICE_CARDS: ServiceCardData[] = [
     tag: 'Desde $8,500 MXN',
     title: 'Landing & Cobro CoDi',
     description:
-      'Sitio web responsivo, catálogo de servicios y cobros CoDi sin comisiones mediante la API de Pey.',
+      'Sitio web responsivo, catálogo de servicios y cobros directos con CoDi mediante la API de Pey.',
     footer: 'Entrega lista para dominio propio',
   },
   {
@@ -96,7 +102,7 @@ export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
     number: '03',
     title: 'Cobro CoDi instantáneo vía Pey',
     description:
-      'Envías un anticipo simbólico de $1.00 MXN vía notificación push CoDi directo a tu app bancaria sin comisiones por tarjeta.',
+      'Envías un anticipo simbólico de $1.00 MXN vía notificación push CoDi directo a tu app bancaria.',
     detail: 'API /codi/pn en vivo',
   },
   {
@@ -139,7 +145,7 @@ export const INDUSTRY_PRESETS: IndustryPreset[] = [
     solutionType: 'Landing & Cobro CoDi',
     visualStyle: 'Cálido artesanal en tonos crema, café oscuro y oro antiguo',
     brandTone: 'Cercano, ágil y directo',
-    priorityFeature: 'Catálogo de productos y cobros CoDi sin comisiones',
+    priorityFeature: 'Catálogo de productos y cobros directos con CoDi',
   },
   {
     id: 'despacho',

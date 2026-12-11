@@ -254,7 +254,7 @@ export function LexyFloatingChat({
                   : 'border border-[#C5A059]/25 bg-white dark:bg-[#0D0C10] text-[#1C1917] dark:text-[#F5EFE6]'
               }`}
             >
-              <p className={msg.role === 'assistant' ? 'text-justify hyphens-auto' : ''}>
+              <p className="text-left">
                 {msg.text}
               </p>
 

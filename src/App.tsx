@@ -14,29 +14,6 @@ import {
 } from './config/contact';
 import { decodePortalConfigFromQuery, type SharedPortalConfig } from './utils/portalExport';
 
-const HERO_FLOW_STEPS = [
-  {
-    step: '01',
-    title: 'Entrevista con Lexy_IA',
-    detail: 'Diagnóstico del giro, objetivo y funcionalidades.',
-  },
-  {
-    step: '02',
-    title: 'Cotización y arquitectura',
-    detail: 'Propuesta técnica con folio único y diseño a medida.',
-  },
-  {
-    step: '03',
-    title: 'Cobro CoDi $1.00 MXN vía Pey',
-    detail: 'Notificación push directa a tu app bancaria sin comisiones.',
-  },
-  {
-    step: '04',
-    title: 'Portal web + Agente IA desbloqueados al instante',
-    detail: 'Vista navegable, enlace compartible y código HTML listo.',
-  },
-];
-
 export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [showcaseDark, setShowcaseDark] = useState(true);
@@ -102,144 +79,90 @@ export default function App() {
       />
 
       <main>
-        {/* 1. HERO CON ALINEACIÓN ESTRICTA SOBRE EJE IZQUIERDO + CONSOLA DE FLUJO 4:5 */}
-        <section className="mx-auto max-w-6xl px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pt-14">
-          <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left Vertical Axis: Logo badge -> Tagline -> H1 -> Description -> Buttons */}
-            <div className="flex flex-col items-start lg:col-span-7">
-              <div className="mb-5 flex items-center gap-3.5">
-                <div className="h-12 w-12 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
-                  <img
-                    src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
-                    alt="Logotipo Chamania"
-                    className="h-full w-full scale-[1.08] object-cover"
-                  />
-                </div>
-                <p className="font-sans text-sm sm:text-base font-medium tracking-normal text-[#5A5247] dark:text-[#D8D1C7]">
-                  {CHAMANIA_CONTACT.tagline}
-                </p>
+        {/* 1. HERO EDITORIAL LIMPIO Y RESPIRABLE (ENFOQUE ÚNICO) */}
+        <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-col items-start">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="h-10 w-10 overflow-hidden rounded-full border border-[#C5A059]/35 bg-[#0D0C10] shrink-0">
+                <img
+                  src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
+                  alt="Logotipo Chamania"
+                  className="h-full w-full scale-[1.08] object-cover"
+                />
               </div>
-
-              <h1
-                className="max-w-xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
-                style={{ fontSize: 'clamp(2.1rem, 3.8vw, 3.3rem)', lineHeight: 1.08 }}
-              >
-                Tu portal web y asistente inteligente, listos en minutos.
-              </h1>
-
-              <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
-                Responde algunas preguntas sobre tu empresa, activa tu cotización y con un anticipo
-                simbólico de $1.00 MXN vía CoDi sin comisiones, obtén al instante el prototipo de tu
-                sitio listo para probar en tiempo real y descargar el código en html.
+              <p className="font-sans text-xs sm:text-sm font-normal text-[#6B6257] dark:text-[#9E9689]">
+                {CHAMANIA_CONTACT.tagline}
               </p>
-
-              <div className="mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <a
-                  href="#pruebalo"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-[#C5A059] bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
-                >
-                  <span>Diseñar mi prototipo</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href="#case-study"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-md border border-[#C5A059]/45 px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[#C5A059] hover:bg-[#C5A059]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
-                >
-                  Conocer Smart Sanctuary
-                </a>
-              </div>
             </div>
 
-            {/* Right Column: Live Flow Console */}
-            <div className="lg:col-span-5">
-              <div className="mx-auto flex w-full flex-col rounded-lg border border-[#C5A059]/35 bg-white dark:bg-[#15141B] p-6 sm:p-7 lg:mx-0">
-                <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3.5">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#1A756D] dark:text-[#48CFCB]">
-                    Vista previa del flujo Chamania
-                  </p>
-                  <span className="font-mono text-xs text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
-                    $1.00 MXN CoDi
-                  </span>
-                </div>
+            <h1
+              className="max-w-2xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
+              style={{ fontSize: 'clamp(2.15rem, 4.2vw, 3.35rem)', lineHeight: 1.08 }}
+            >
+              Tu portal web y asistente inteligente, listos en minutos.
+            </h1>
 
-                <ol className="mt-5 space-y-4">
-                  {HERO_FLOW_STEPS.map((item) => (
-                    <li
-                      key={item.step}
-                      className="flex items-start gap-3.5 border-b border-[#C5A059]/12 pb-3.5 last:border-b-0 last:pb-0"
-                    >
-                      <span className="font-serif text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums shrink-0">
-                        {item.step}
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold leading-snug text-[#1C1917] dark:text-[#F5EFE6]">
-                          {item.title}
-                        </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#5A5247] dark:text-[#B6AFA4]">
-                          {item.detail}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+            <p className="mt-4 text-sm sm:text-base font-normal leading-relaxed text-[#6B6257] dark:text-[#A39B8E]">
+              Cotiza, activa tu prototipo por $1 MXN vía CoDi y descárgalo en HTML.
+            </p>
+
+            <div className="mt-8">
+              <a
+                href="#pruebalo"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-7 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+              >
+                <span>Diseñar mi prototipo</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
         </section>
 
         {/* 2. HERRAMIENTA FUNCIONAL EN VIVO (#pruebalo) */}
-        <div className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/70 dark:bg-[#15141B]/45">
+        <div className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/45 dark:bg-[#15141B]/35">
           <LivePortalStudio />
         </div>
 
-        {/* 3. CATÁLOGO DE SOLUCIONES Y COMPLEMENTOS (4 TARJETAS ALINEADAS) */}
+        {/* 3. CATÁLOGO DE SOLUCIONES Y COMPLEMENTOS */}
         <section
           id="servicios"
-          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
         >
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-left text-[#9A6B26] dark:text-[#C5A059]">
+          <div>
+            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-left text-[#9A6B26] dark:text-[#C5A059]">
               Catálogo Comercial
             </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+            <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
               Arquitecturas y Complementos
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#B6AFA4]">
-              Soluciones modulares listas para operar en México con asistentes de inteligencia
-              artificial y cobros CoDi sin comisiones.
+            <p className="mt-2.5 text-xs sm:text-sm font-normal leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
+              Soluciones modulares listas para operar en México con asistentes de inteligencia artificial y cobros directos con CoDi.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 items-stretch">
             {SERVICE_CARDS.map((card) => (
               <article
                 key={card.id}
-                className={`flex h-full flex-col justify-between rounded-lg bg-white dark:bg-[#15141B] p-6 transition-colors duration-150 ${
+                className={`flex h-full flex-col justify-between rounded-2xl border p-6 backdrop-blur-xs transition-colors duration-150 ${
                   card.highlighted
-                    ? 'border-2 border-[#C5A059] ring-1 ring-[#C5A059]/25'
-                    : 'border border-[#C5A059]/30 hover:border-[#C5A059]/60'
+                    ? 'border-[#C5A059]/50 bg-white/85 dark:bg-[#15141B]/80'
+                    : 'border-[#C5A059]/25 bg-white/70 dark:bg-[#15141B]/60 hover:border-[#C5A059]/45'
                 }`}
               >
                 <div>
-                  <p className="text-xs font-semibold text-left tabular-nums text-[#1A756D] dark:text-[#48CFCB]">
+                  <p className="text-xs font-medium text-left tabular-nums text-[#9A6B26] dark:text-[#C5A059]">
                     {card.tag}
                   </p>
-                  <h3 className="mt-2 min-h-[3.5rem] font-serif text-2xl font-semibold leading-tight text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                  <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-left text-[#1C1917] dark:text-[#F5EFE6]">
                     {card.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+                  <p className="mt-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
                     {card.description}
                   </p>
                 </div>
 
-                <p
-                  className={`mt-6 border-t pt-4 text-xs font-medium text-left ${
-                    card.highlighted
-                      ? 'border-[#C5A059]/35 text-[#9A6B26] dark:text-[#E5C67E]'
-                      : 'border-[#C5A059]/20 text-[#9A6B26] dark:text-[#E5C67E]'
-                  }`}
-                >
+                <p className="mt-6 border-t border-[#C5A059]/15 pt-3.5 text-[11px] font-medium text-left text-[#9A6B26] dark:text-[#C5A059]">
                   {card.footer}
                 </p>
               </article>
@@ -247,39 +170,39 @@ export default function App() {
           </div>
         </section>
 
-        {/* 4. CÓMO FUNCIONA (4 TARJETAS NUMERADAS SIMÉTRICAS + VERIFICACIÓN PEY) */}
+        {/* 4. CÓMO FUNCIONA */}
         <section
           id="como-funciona"
-          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
         >
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#1A756D] dark:text-[#48CFCB]">
+          <div>
+            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
               Proceso en Vivo
             </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+            <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
               Cómo funciona
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 items-stretch">
             {HOW_IT_WORKS_STEPS.map((step) => (
               <article
                 key={step.number}
-                className="flex h-full flex-col justify-between rounded-lg border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-6"
+                className="flex h-full flex-col justify-between rounded-2xl border border-[#C5A059]/25 bg-white/70 dark:bg-[#15141B]/60 p-6 backdrop-blur-xs"
               >
                 <div>
-                  <span className="block font-serif text-3xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
+                  <span className="block font-serif text-2xl font-semibold text-[#9A6B26] dark:text-[#C5A059] tabular-nums">
                     {step.number}
                   </span>
-                  <h3 className="mt-3 min-h-[3.5rem] font-serif text-2xl font-semibold leading-tight text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                  <h3 className="mt-2.5 font-serif text-xl font-semibold leading-snug text-left text-[#1C1917] dark:text-[#F5EFE6]">
                     {step.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+                  <p className="mt-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
                     {step.description}
                   </p>
                 </div>
 
-                <p className="mt-6 border-t border-[#C5A059]/20 pt-4 text-xs font-medium text-left text-[#1A756D] dark:text-[#48CFCB]">
+                <p className="mt-6 border-t border-[#C5A059]/15 pt-3.5 text-[11px] font-medium text-left text-[#6B6257] dark:text-[#9E9689]">
                   {step.detail}
                 </p>
               </article>
@@ -287,19 +210,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* 5. CASO REAL — CHAMANIA · SMART SANCTUARY (TARJETA EDITORIAL MAESTRA 2 COLUMNAS) */}
+        {/* 5. CASO REAL — CHAMANIA · SMART SANCTUARY */}
         <section
           id="case-study"
-          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/70 dark:bg-[#15141B]/55 py-14 sm:py-24"
+          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/45 dark:bg-[#15141B]/35 py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-xl border border-[#C5A059]/30 bg-white dark:bg-[#15141B] p-5 sm:p-10 lg:p-12">
-              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-                {/* Columna Izquierda: Marco de dispositivo móvil limpio y estilizado sin doble barra de estado */}
-                <div className="lg:col-span-5 flex flex-col items-center">
-                  <div className="w-full max-w-[264px] rounded-[32px] border border-[#C5A059]/45 bg-[#121117] p-2.5 shadow-[0_18px_48px_rgba(0,0,0,0.22)] dark:shadow-[0_18px_48px_rgba(0,0,0,0.6)]">
-                    <div className="mx-auto mb-2 h-1 w-14 rounded-full bg-white/15" aria-hidden="true" />
-                    <div className="aspect-[1/2] w-full overflow-hidden rounded-[22px] bg-[#0D0C10]">
+          <div className="mx-auto max-w-3xl px-5 sm:px-8">
+            <div className="rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-10 backdrop-blur-xs">
+              <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center">
+                {/* Columna Izquierda: Marco móvil limpio sin sombras densas */}
+                <div className="md:col-span-5 flex flex-col items-center">
+                  <div className="w-full max-w-[240px] rounded-[28px] border border-[#C5A059]/30 bg-[#121117] p-2">
+                    <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-white/15" aria-hidden="true" />
+                    <div className="aspect-[1/2] w-full overflow-hidden rounded-[20px] bg-[#0D0C10]">
                       <img
                         src={
                           showcaseDark
@@ -316,14 +239,14 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#C5A059]/25 bg-[#FAF8F3] dark:bg-[#0D0C10] p-1">
+                  <div className="mt-4 inline-flex items-center gap-1 rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 p-1">
                     <button
                       type="button"
                       onClick={() => setShowcaseDark(true)}
-                      className={`min-h-[40px] rounded px-4 text-xs font-medium whitespace-nowrap transition-colors ${
+                      className={`min-h-[38px] rounded-lg px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
                         showcaseDark
                           ? 'bg-[#C5A059] text-[#0D0C10] font-semibold'
-                          : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                          : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
                       }`}
                     >
                       Modo Obsidiana
@@ -331,10 +254,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowcaseDark(false)}
-                      className={`min-h-[40px] rounded px-4 text-xs font-medium whitespace-nowrap transition-colors ${
+                      className={`min-h-[38px] rounded-lg px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
                         !showcaseDark
                           ? 'bg-[#C5A059] text-[#0D0C10] font-semibold'
-                          : 'text-[#5A5247] dark:text-[#B6AFA4] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                          : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
                       }`}
                     >
                       Modo Luz
@@ -342,32 +265,32 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Columna Derecha: Encabezado + descripción justificada + cuadrícula simétrica 2x2 + botones alineados a lo ancho */}
-                <div className="lg:col-span-7 flex h-full flex-col justify-between gap-7">
+                {/* Columna Derecha */}
+                <div className="md:col-span-7 flex h-full flex-col justify-between gap-6">
                   <div>
-                    <p className="text-xs font-medium tracking-[0.18em] uppercase text-left text-[#9A6B26] dark:text-[#C5A059]">
+                    <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-left text-[#9A6B26] dark:text-[#C5A059]">
                       Caso Real en Producción
                     </p>
-                    <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                    <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                       {CHAMANIA_CONTACT.caseStudyName}
                     </h2>
-                    <p className="mt-4 text-sm sm:text-base leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+                    <p className="mt-3 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
                       Un santuario digital de gestión emocional, productividad consciente y
                       espiritualidad tolteca. Acompaña cada día a través de 18 santuarios ilustrados
                       para la calma, la reflexión y el enfoque, operando en privacidad total: sin
                       cuentas obligatorias, sin rastreo y sin anuncios.
                     </p>
 
-                    <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 items-stretch">
+                    <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 items-stretch">
                       {SANCTUARY_HIGHLIGHTS.map((item) => (
                         <article
                           key={item.title}
-                          className="flex h-full flex-col justify-between rounded-lg border border-[#C5A059]/20 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5"
+                          className="flex h-full flex-col justify-between rounded-2xl border border-[#C5A059]/20 bg-[#FAF8F3]/70 dark:bg-[#0D0C10]/55 p-4"
                         >
-                          <h3 className="font-serif text-lg font-semibold text-left text-[#9A6B26] dark:text-[#E5C67E]">
+                          <h3 className="font-serif text-base font-semibold text-left text-[#9A6B26] dark:text-[#C5A059]">
                             {item.title}
                           </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-justify hyphens-auto text-[#5A5247] dark:text-[#D8D1C7]">
+                          <p className="mt-1.5 text-xs font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
                             {item.detail}
                           </p>
                         </article>
@@ -375,22 +298,22 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 border-t border-[#C5A059]/20 pt-6 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 border-t border-[#C5A059]/20 pt-5 sm:grid-cols-2">
                     <a
                       href={CHAMANIA_CONTACT.googlePlayUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#1A756D] dark:border-[#48CFCB]/70 bg-[#1A756D]/10 dark:bg-[#48CFCB]/12 px-5 py-2.5 text-sm font-medium text-[#1A756D] dark:text-[#48CFCB] whitespace-nowrap transition-colors hover:bg-[#1A756D] hover:text-white dark:hover:bg-[#48CFCB] dark:hover:text-[#0D0C10] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#48CFCB]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
                     >
                       <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Descargar en Google Play</span>
+                      <span>Google Play</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
 
                     <button
                       type="button"
                       onClick={() => setLegalModal('privacy')}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-[#C5A059]/45 px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#C5A059]/30 px-4 py-2 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
                     >
                       Aviso de Privacidad
                     </button>
@@ -402,23 +325,23 @@ export default function App() {
         </section>
       </main>
 
-      {/* 6. FOOTER SOBRIO CON DATOS REALES */}
-      <footer className="border-t border-[#C5A059]/20 bg-white/80 dark:bg-[#0D0C10] pt-10 pb-24 sm:pb-12">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+      {/* 6. FOOTER SOBRIO */}
+      <footer className="border-t border-[#C5A059]/20 bg-[#FAF8F3]/80 dark:bg-[#0D0C10] pt-10 pb-24 sm:pb-12">
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-5 sm:px-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="h-8 w-8 overflow-hidden rounded-full border border-[#C5A059]/40 bg-[#0D0C10] shrink-0">
+            <span className="h-8 w-8 overflow-hidden rounded-full border border-[#C5A059]/35 bg-[#0D0C10] shrink-0">
               <img
                 src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
                 alt="Chamania"
                 className="h-full w-full scale-[1.08] object-cover"
               />
             </span>
-            <span className="font-serif text-lg font-semibold tracking-[0.2em] text-[#1C1917] dark:text-[#E5C67E]">
+            <span className="font-serif text-base font-semibold tracking-[0.2em] text-[#1C1917] dark:text-[#E5C67E]">
               {CHAMANIA_CONTACT.brandName}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5A5247] dark:text-[#B6AFA4]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#6B6257] dark:text-[#9E9689]">
             <a
               href={`mailto:${CHAMANIA_CONTACT.email}`}
               className="py-1 transition-colors hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
@@ -445,7 +368,7 @@ export default function App() {
               href={CHAMANIA_CONTACT.studioPrivacyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-1 text-xs underline underline-offset-4 transition-colors hover:text-[#1A756D] dark:hover:text-[#48CFCB]"
+              className="py-1 underline underline-offset-4 transition-colors hover:text-[#9A6B26] dark:hover:text-[#C5A059]"
             >
               Privacidad Sitio
             </a>
@@ -453,7 +376,7 @@ export default function App() {
               href={CHAMANIA_CONTACT.privacyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-1 text-xs underline underline-offset-4 transition-colors hover:text-[#1A756D] dark:hover:text-[#48CFCB]"
+              className="py-1 underline underline-offset-4 transition-colors hover:text-[#9A6B26] dark:hover:text-[#C5A059]"
             >
               Privacidad App
             </a>
@@ -474,13 +397,13 @@ export default function App() {
         onClick={() => setLexyChatOpen((prev) => !prev)}
         aria-expanded={lexyChatOpen}
         aria-label={lexyChatOpen ? 'Cerrar chat con Lexy_IA' : 'Abrir chat especialista con Lexy_IA'}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059] bg-[#15141B] px-4 py-2 text-xs sm:text-sm font-medium text-[#E5C67E] shadow-[0_8px_28px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#1D1B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059]/60 bg-[#15141B]/95 px-4 py-2 text-xs sm:text-sm font-medium text-[#E5C67E] backdrop-blur-md transition-colors hover:border-[#C5A059] hover:bg-[#1D1B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
       >
         <span className="h-2 w-2 rounded-full bg-[#48CFCB] shrink-0" aria-hidden="true" />
         {lexyChatOpen ? (
           <X className="h-4 w-4 text-[#C5A059] shrink-0" aria-hidden="true" />
         ) : (
-          <Bot className="h-4 w-4 text-[#48CFCB] shrink-0" aria-hidden="true" />
+          <Bot className="h-4 w-4 text-[#C5A059] shrink-0" aria-hidden="true" />
         )}
         <span>Lexy_IA</span>
       </button>

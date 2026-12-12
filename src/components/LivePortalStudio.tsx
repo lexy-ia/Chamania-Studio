@@ -785,7 +785,7 @@ export function LivePortalStudio() {
   return (
     <section
       id="pruebalo"
-      className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
+      className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -837,14 +837,14 @@ export function LivePortalStudio() {
         <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
           Inicio rápido por industria (prueba con 1 clic):
         </p>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {INDUSTRY_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
               disabled={generatingQuote}
               onClick={() => handleIndustryPreset(preset)}
-              className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 px-4 py-2.5 text-left text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] backdrop-blur-xs transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
+              className="flex min-h-[46px] items-center justify-between gap-2 rounded-xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 px-4 py-2.5 text-left text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] backdrop-blur-xs transition-colors hover:border-[#C5A059] hover:text-[#9A6B26] dark:hover:text-[#E5C67E] disabled:opacity-60"
             >
               <span className="truncate">{preset.label}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" aria-hidden="true" />
@@ -856,7 +856,7 @@ export function LivePortalStudio() {
       {/* PASO 1: ENTREVISTA CON LEXY_IA */}
       <div
         id="lexy-chat-box"
-        className="mt-8 scroll-mt-24 rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-5 sm:p-7 backdrop-blur-xs"
+        className="mt-8 scroll-mt-24 rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs"
       >
         <div className="flex items-center justify-between border-b border-[#C5A059]/20 pb-3">
           <p className="font-serif text-lg sm:text-xl font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
@@ -1035,7 +1035,7 @@ export function LivePortalStudio() {
 
           <div className="mt-5 border-t border-[#C5A059]/15 pt-4">
             <p className="text-xs font-normal text-left text-[#6B6257] dark:text-[#9E9689]">Resumen ejecutivo</p>
-            <p className="mt-1.5 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#5A5247] dark:text-[#B6AFA4]">
+            <p className="mt-1.5 max-w-4xl text-xs sm:text-sm font-normal leading-relaxed text-left text-[#5A5247] dark:text-[#B6AFA4]">
               {quoteData.quote.executiveSummary}
             </p>
           </div>
@@ -1059,65 +1059,66 @@ export function LivePortalStudio() {
 
       {/* PASO 2: ACTIVACIÓN CON CODI ($1.00 MXN VÍA PEY) */}
       {quoteData && paymentStatus !== 'PAID' && (
-        <div className="mt-8 rounded-2xl border border-[#C5A059]/35 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#C5A059]">
-              Paso 2 · Cobro Push CoDi vía API de Pey
-            </p>
-            <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
-              Activa tu Prototipo Funcional en Vivo ($1.00 MXN vía CoDi)
-            </h3>
-            <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
-              Recibe la notificación push directamente en tu app bancaria y
-              desbloquea al instante tu portal web editable y tu agente de IA entrenado.
-            </p>
-          </div>
+        <div className="mt-8 rounded-2xl border border-[#C5A059]/35 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 lg:p-10 backdrop-blur-xs">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#C5A059]">
+                Paso 2 · Cobro Push CoDi vía API de Pey
+              </p>
+              <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                Activa tu Prototipo Funcional en Vivo ($1.00 MXN)
+              </h3>
+              <p className="mt-2.5 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
+                Recibe la notificación push directamente en tu app bancaria y
+                desbloquea al instante tu portal web editable y tu agente de IA entrenado.
+              </p>
+            </div>
 
-          {paymentStatus === 'IDLE' ? (
-            <form
-              onSubmit={handlePeyCharge}
-              className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start"
-            >
-              <div className="flex-1 max-w-xs">
-                <label
-                  htmlFor="inline-codi-phone"
-                  className="block text-xs font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
+            <div className="lg:col-span-6">
+              {paymentStatus === 'IDLE' ? (
+                <form
+                  onSubmit={handlePeyCharge}
+                  className="flex flex-col gap-4 sm:flex-row sm:items-end"
                 >
-                  Número celular a 10 dígitos
-                </label>
-                <input
-                  id="inline-codi-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="Ej. 5512345678"
-                  className="mt-2 min-h-[44px] w-full rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
-                />
-              </div>
+                  <div className="flex-1">
+                    <label
+                      htmlFor="inline-codi-phone"
+                      className="block text-xs font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
+                    >
+                      Número celular a 10 dígitos
+                    </label>
+                    <input
+                      id="inline-codi-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      maxLength={10}
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="Ej. 5512345678"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
+                    />
+                  </div>
 
-              <div className="flex flex-col items-start sm:pt-6">
-                <button
-                  type="submit"
-                  disabled={submittingCharge}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
-                >
-                  {submittingCharge ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Enviando solicitud...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Enviar cobro CoDi a mi banco</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          ) : (
+                  <button
+                    type="submit"
+                    disabled={submittingCharge}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                  >
+                    {submittingCharge ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <span>Enviando solicitud...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Enviar cobro CoDi a mi banco</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
             <div className="mt-6 rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
@@ -1148,12 +1149,14 @@ export function LivePortalStudio() {
                 </button>
               </div>
             </div>
-          )}
+              )}
+            </div>
+          </div>
 
           {codiError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-[#C5A059]/45 bg-[#C5A059]/10 px-4 py-3 text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E]"
+              className="mt-5 rounded-xl border border-[#C5A059]/45 bg-[#C5A059]/10 px-4 py-3 text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E]"
             >
               {codiError}
             </div>
@@ -1301,7 +1304,7 @@ export function LivePortalStudio() {
                           textAnchor="middle"
                           fill="currentColor"
                           className="text-[#1C1917] dark:text-[#F5EFE6]"
-                          fontFamily="'Cormorant Garamond', Georgia, serif"
+                          fontFamily="'Playfair Display', Georgia, serif"
                           fontSize="13.5"
                           fontWeight="600"
                         >
@@ -1337,12 +1340,12 @@ export function LivePortalStudio() {
                       <h4 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                         {portalConfig.mockup.heroHeadline}
                       </h4>
-                      <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+                      <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
                         {portalConfig.mockup.heroSubheadline}
                       </p>
 
                       {/* Services & Prices Strip */}
-                      <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {portalConfig.mockup.features.slice(0, 3).map((feat, idx) => {
                           const price = resolveFeaturePrice(
                             feat,
@@ -1353,7 +1356,7 @@ export function LivePortalStudio() {
                           return (
                             <div
                               key={feat.title}
-                              className="flex flex-col justify-between rounded-xl border border-[#C5A059]/20 bg-white/80 dark:bg-[#15141B]/75 p-3"
+                              className="flex flex-col justify-between rounded-xl border border-[#C5A059]/20 bg-white/80 dark:bg-[#15141B]/75 p-3.5"
                             >
                               <span className="text-[11px] font-mono tracking-wider text-[#6B6257] dark:text-[#9E9689]">
                                 0{idx + 1}
@@ -1369,7 +1372,7 @@ export function LivePortalStudio() {
                         })}
                       </div>
 
-                      <p className="mt-4 text-xs font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#9E9689]">
+                      <p className="mt-4 text-xs font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#9E9689]">
                         Incluye ilustraciones vectoriales SVG hechas a medida, modal interactivo de cobro CoDi, horarios, ubicación y contacto directo por WhatsApp. Ábrelo en ventana completa para navegarlo sin recortes en celular o computadora.
                       </p>
                     </div>

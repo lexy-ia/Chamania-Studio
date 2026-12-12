@@ -57,7 +57,6 @@ export default async function handler(req, res) {
     const folio = /^[A-Z0-9-]{4,32}$/.test(rawFolio) ? rawFolio : `CHM-${Date.now()}`;
 
     const concept = `Anticipo Chamania ${folio}`.slice(0, 40);
-    const numRef = folio.replace(/[^0-9]/g, '').slice(0, 7) || undefined;
 
     const peyResponse = await fetch(PEY_CODI_ENDPOINT, {
       method: 'POST',
@@ -70,11 +69,6 @@ export default async function handler(req, res) {
         amount: PROTOTYPE_AMOUNT_MXN,
         concept,
         expiration: 360,
-        numRef,
-        metadata: {
-          folio,
-          product: 'Chamania Studio Prototype',
-        },
       }),
     });
 

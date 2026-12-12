@@ -15,8 +15,8 @@ import {
 import { decodePortalConfigFromQuery, type SharedPortalConfig } from './utils/portalExport';
 
 export default function App() {
-  const [isDark, setIsDark] = useState(true);
-  const [showcaseDark, setShowcaseDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
+  const [showcaseDark, setShowcaseDark] = useState(false);
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [lexyChatOpen, setLexyChatOpen] = useState(false);
@@ -79,41 +79,60 @@ export default function App() {
       />
 
       <main>
-        {/* 1. HERO EDITORIAL LIMPIO Y RESPIRABLE (ENFOQUE ÚNICO) */}
-        <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
-          <div className="flex flex-col items-start">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="h-10 w-10 overflow-hidden rounded-full border border-[#C5A059]/35 bg-[#0D0C10] shrink-0">
-                <img
-                  src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
-                  alt="Logotipo Chamania"
-                  className="h-full w-full scale-[1.08] object-cover"
-                />
-              </div>
-              <p className="font-sans text-xs sm:text-sm font-normal text-[#6B6257] dark:text-[#9E9689]">
-                {CHAMANIA_CONTACT.tagline}
+        {/* 1. HERO EDITORIAL ABIERTO Y RESPIRABLE (SIN LOGO REPETIDO) */}
+        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+            <div className="flex flex-col items-start lg:col-span-8">
+              <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
+                Portales Web · Apps · Asistentes con IA
               </p>
+
+              <h1
+                className="mt-4 max-w-3xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
+                style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.65rem)', lineHeight: 1.08 }}
+              >
+                Tu portal web y asistente inteligente, listos en minutos.
+              </h1>
+
+              <p className="mt-5 max-w-xl text-sm sm:text-base font-normal leading-relaxed text-[#6B6257] dark:text-[#A39B8E]">
+                Cotiza, activa tu prototipo por $1 MXN vía CoDi y descárgalo listo en HTML.
+              </p>
+
+              <div className="mt-8">
+                <a
+                  href="#pruebalo"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-7 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
+                >
+                  <span>Diseñar mi prototipo</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
-            <h1
-              className="max-w-2xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
-              style={{ fontSize: 'clamp(2.15rem, 4.2vw, 3.35rem)', lineHeight: 1.08 }}
-            >
-              Tu portal web y asistente inteligente, listos en minutos.
-            </h1>
-
-            <p className="mt-4 text-sm sm:text-base font-normal leading-relaxed text-[#6B6257] dark:text-[#A39B8E]">
-              Cotiza, activa tu prototipo por $1 MXN vía CoDi y descárgalo en HTML.
-            </p>
-
-            <div className="mt-8">
-              <a
-                href="#pruebalo"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-7 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors duration-150 hover:bg-[#D7B673] hover:border-[#D7B673] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
-              >
-                <span>Diseñar mi prototipo</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+            <div className="lg:col-span-4 border-t border-[#C5A059]/20 pt-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+              <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
+                Ruta en vivo
+              </p>
+              <dl className="mt-4 divide-y divide-[#C5A059]/20 border-t border-b border-[#C5A059]/20 text-xs sm:text-[13px]">
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">01</dt>
+                  <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
+                    Entrevista rápida de arquitectura con Lexy_IA
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">02</dt>
+                  <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
+                    Activación simbólica por $1 MXN vía CoDi
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">03</dt>
+                  <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
+                    Vista previa en pantalla completa y código HTML
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </section>
@@ -126,9 +145,9 @@ export default function App() {
         {/* 3. CATÁLOGO DE SOLUCIONES Y COMPLEMENTOS */}
         <section
           id="servicios"
-          className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
+          className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10"
         >
-          <div>
+          <div className="max-w-2xl">
             <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-left text-[#9A6B26] dark:text-[#C5A059]">
               Catálogo Comercial
             </p>
@@ -140,11 +159,11 @@ export default function App() {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 items-stretch">
+          <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 items-stretch">
             {SERVICE_CARDS.map((card) => (
               <article
                 key={card.id}
-                className={`flex h-full flex-col justify-between rounded-2xl border p-6 backdrop-blur-xs transition-colors duration-150 ${
+                className={`flex h-full flex-col justify-between rounded-2xl border p-7 sm:p-8 backdrop-blur-xs transition-colors duration-150 ${
                   card.highlighted
                     ? 'border-[#C5A059]/50 bg-white/85 dark:bg-[#15141B]/80'
                     : 'border-[#C5A059]/25 bg-white/70 dark:bg-[#15141B]/60 hover:border-[#C5A059]/45'
@@ -154,15 +173,15 @@ export default function App() {
                   <p className="text-xs font-medium text-left tabular-nums text-[#9A6B26] dark:text-[#C5A059]">
                     {card.tag}
                   </p>
-                  <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                  <h3 className="mt-2 font-serif text-xl sm:text-2xl font-semibold leading-snug text-left text-[#1C1917] dark:text-[#F5EFE6]">
                     {card.title}
                   </h3>
-                  <p className="mt-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+                  <p className="mt-3 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
                     {card.description}
                   </p>
                 </div>
 
-                <p className="mt-6 border-t border-[#C5A059]/15 pt-3.5 text-[11px] font-medium text-left text-[#9A6B26] dark:text-[#C5A059]">
+                <p className="mt-6 border-t border-[#C5A059]/15 pt-4 text-xs font-medium text-left text-[#9A6B26] dark:text-[#C5A059]">
                   {card.footer}
                 </p>
               </article>
@@ -173,7 +192,7 @@ export default function App() {
         {/* 4. CÓMO FUNCIONA */}
         <section
           id="como-funciona"
-          className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-16"
+          className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10"
         >
           <div>
             <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
@@ -184,7 +203,7 @@ export default function App() {
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 items-stretch">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
             {HOW_IT_WORKS_STEPS.map((step) => (
               <article
                 key={step.number}
@@ -197,7 +216,7 @@ export default function App() {
                   <h3 className="mt-2.5 font-serif text-xl font-semibold leading-snug text-left text-[#1C1917] dark:text-[#F5EFE6]">
                     {step.title}
                   </h3>
-                  <p className="mt-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+                  <p className="mt-2.5 text-xs sm:text-[13px] font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
                     {step.description}
                   </p>
                 </div>
@@ -213,11 +232,11 @@ export default function App() {
         {/* 5. CASO REAL — CHAMANIA · SMART SANCTUARY */}
         <section
           id="case-study"
-          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/45 dark:bg-[#15141B]/35 py-14 sm:py-16"
+          className="border-t border-b border-[#C5A059]/20 bg-[#F3EFE6]/45 dark:bg-[#15141B]/35 py-16 sm:py-20"
         >
-          <div className="mx-auto max-w-3xl px-5 sm:px-8">
-            <div className="rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-10 backdrop-blur-xs">
-              <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+            <div className="rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-10 lg:p-12 backdrop-blur-xs">
+              <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center lg:gap-12">
                 {/* Columna Izquierda: Marco móvil limpio sin sombras densas */}
                 <div className="md:col-span-5 flex flex-col items-center">
                   <div className="w-full max-w-[240px] rounded-[28px] border border-[#C5A059]/30 bg-[#121117] p-2">
@@ -274,14 +293,14 @@ export default function App() {
                     <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                       {CHAMANIA_CONTACT.caseStudyName}
                     </h2>
-                    <p className="mt-3 text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+                    <p className="mt-3 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
                       Un santuario digital de gestión emocional, productividad consciente y
                       espiritualidad tolteca. Acompaña cada día a través de 18 santuarios ilustrados
                       para la calma, la reflexión y el enfoque, operando en privacidad total: sin
                       cuentas obligatorias, sin rastreo y sin anuncios.
                     </p>
 
-                    <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 items-stretch">
+                    <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 items-stretch">
                       {SANCTUARY_HIGHLIGHTS.map((item) => (
                         <article
                           key={item.title}
@@ -290,7 +309,7 @@ export default function App() {
                           <h3 className="font-serif text-base font-semibold text-left text-[#9A6B26] dark:text-[#C5A059]">
                             {item.title}
                           </h3>
-                          <p className="mt-1.5 text-xs font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#A39B8E]">
+                          <p className="mt-1.5 text-xs font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
                             {item.detail}
                           </p>
                         </article>
@@ -327,9 +346,9 @@ export default function App() {
 
       {/* 6. FOOTER SOBRIO */}
       <footer className="border-t border-[#C5A059]/20 bg-[#FAF8F3]/80 dark:bg-[#0D0C10] pt-10 pb-24 sm:pb-12">
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-5 sm:px-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 sm:px-8 lg:px-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="h-8 w-8 overflow-hidden rounded-full border border-[#C5A059]/35 bg-[#0D0C10] shrink-0">
+            <span className="h-8 w-8 overflow-hidden rounded-full border border-[#C5A059]/35 bg-[#FAF8F3] dark:bg-[#0D0C10] shrink-0">
               <img
                 src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
                 alt="Chamania"

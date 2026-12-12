@@ -2,11 +2,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -14,7 +22,7 @@
 
   body {
     overflow-x: hidden;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
   }
 
   h1,
@@ -23,6 +31,24 @@
   .font-display {
     font-family: var(--font-serif);
     text-wrap: balance;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: #1c1917;
+    -webkit-box-shadow: 0 0 0px 1000px #faf8f3 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark textarea:-webkit-autofill {
+    -webkit-text-fill-color: #f5efe6;
+    -webkit-box-shadow: 0 0 0px 1000px #15141b inset;
+    transition: background-color 5000s ease-in-out 0s;
   }
 }
 

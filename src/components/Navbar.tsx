@@ -41,43 +41,43 @@ export function Navbar({
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#C5A059]/20 bg-[#FAF8F3]/85 backdrop-blur-md dark:bg-[#0D0C10]/85">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-10">
           {/* Left: [Logo] CHAMANIA | Ingeniería de la intención */}
           <a
             href="#inicio"
             className="flex min-w-0 items-center gap-2.5 sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C5A059]"
           >
-            <span className="h-9 w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#0D0C10] shrink-0">
+            <span className="h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#FAF8F3] dark:bg-[#0D0C10] shrink-0">
               <img
                 src={isDark ? CHAMANIA_CONTACT.logoDark : CHAMANIA_CONTACT.logoLight}
                 alt="Emblema Chamania"
                 className="h-full w-full scale-[1.08] object-cover"
               />
             </span>
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-serif text-base sm:text-xl font-semibold tracking-[0.18em] sm:tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6] whitespace-nowrap">
+            <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-x-2">
+              <span className="font-serif text-base sm:text-xl font-semibold tracking-[0.16em] sm:tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6] leading-none sm:leading-normal whitespace-nowrap">
                 {CHAMANIA_CONTACT.brandName}
               </span>
               <span
                 aria-hidden="true"
-                className="text-xs sm:text-sm font-light text-[#C5A059]/75 select-none"
+                className="hidden sm:inline text-sm font-light text-[#C5A059]/75 select-none"
               >
                 |
               </span>
-              <span className="text-[11px] sm:text-sm font-medium text-[#9A6B26] dark:text-[#C5A059] truncate">
+              <span className="mt-0.5 sm:mt-0 text-[11px] sm:text-sm font-medium leading-tight text-[#9A6B26] dark:text-[#C5A059]">
                 {CHAMANIA_CONTACT.headerSubtitle}
               </span>
             </span>
           </a>
 
           {/* Right: Symbol-only theme toggle + MENÚ on the same horizontal line */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
               title={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[42px] min-w-[42px] sm:min-h-[44px] sm:min-w-[44px] items-center justify-center rounded-full text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               {isDark ? (
                 <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function Navbar({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="Abrir menú completo"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2 sm:px-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[42px] sm:min-h-[44px] items-center gap-2 rounded-md px-2 sm:px-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
                 <line x1="0" y1="2" x2="20" y2="2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

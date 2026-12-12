@@ -69,7 +69,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#C5A059]/25 bg-[#FAF8F3]/95 dark:bg-[#15141B]/95 p-6 sm:p-8 text-[#1C1917] dark:text-[#F5EFE6] backdrop-blur-md"
+        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#C5A059]/25 bg-[#FAF8F3]/95 dark:bg-[#15141B]/95 p-6 sm:p-8 text-[#1C1917] dark:text-[#F5EFE6] backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#C5A059]/20 pb-4">
@@ -97,7 +97,7 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Direct Channels (Official email, Instagram & Facebook only) */}
           <div className="lg:col-span-5">
-            <p className="text-xs sm:text-sm font-normal leading-relaxed text-justify text-[#6B6257] dark:text-[#B6AFA4]">
+            <p className="text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#B6AFA4]">
               Escríbenos directamente por WhatsApp, correo oficial o visita las redes verificadas de Chamania Studio.
             </p>
 

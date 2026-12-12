@@ -686,11 +686,6 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
           phoneNumber,
           concept: `Anticipo Chamania ${folio}`.slice(0, 40),
           expiration: 360,
-          numRef: folio.replace(/\D/g, '').slice(0, 7) || undefined,
-          metadata: {
-            folio,
-            product: 'Chamania Studio Prototype',
-          },
         }),
       });
 

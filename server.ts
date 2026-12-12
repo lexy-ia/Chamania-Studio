@@ -4,12 +4,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import QRCode from 'qrcode';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = 3000;
 const PEY_CODI_ENDPOINT = 'https://api.pey.mx/codi/pn';
+const PEY_CODI_QR_ENDPOINT = 'https://api.pey.mx/codi/qr';
 const PEY_TRANSACTION_BASE_URL = 'https://api.pey.mx/transaction';
 const PROTOTYPE_ACTIVATION_AMOUNT_MXN = 1;
 const PAID_STATUS_SET = new Set([
@@ -659,12 +661,17 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
       });
     }
 
-    const rawPhone = req.body?.phoneNumber ?? req.body?.phone;
-    const phoneNumber = sanitizeText(rawPhone, 15).replace(/\D/g, '');
-    if (!/^\d{10}$/.test(phoneNumber)) {
-      return res.status(400).json({
-        error: 'Ingresa un número celular válido de 10 dígitos en México.',
-      });
+    const paymentMethod = req.body?.paymentMethod === 'qr' ? 'qr' : 'push';
+
+    let phoneNumber = '';
+    if (paymentMethod === 'push') {
+      const rawPhone = req.body?.phoneNumber ?? req.body?.phone;
+      phoneNumber = sanitizeText(rawPhone, 15).replace(/\D/g, '');
+      if (!/^\d{10}$/.test(phoneNumber)) {
+        return res.status(400).json({
+          error: 'Ingresa un número celular válido de 10 dígitos en México.',
+        });
+      }
     }
 
     const rawAmount = req.body?.amount ?? PROTOTYPE_ACTIVATION_AMOUNT_MXN;
@@ -679,16 +686,28 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
     const folio = /^[A-Z0-9-]{4,32}$/.test(rawFolio) ? rawFolio : `CHM-${Date.now()}`;
 
     const bankAccountId = process.env.PEY_BANK_ACCOUNT_ID?.trim();
-    const requestPayload: Record<string, unknown> = {
-      amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
-      phoneNumber,
-      concept: `Anticipo Chamania ${folio}`.slice(0, 40),
-      expiration: 360,
-      ...(bankAccountId ? { bankAccountId } : {}),
-    };
+    const targetEndpoint = paymentMethod === 'qr' ? PEY_CODI_QR_ENDPOINT : PEY_CODI_ENDPOINT;
+    const concept = `Anticipo Chamania ${folio}`.slice(0, 40);
+
+    const requestPayload: Record<string, unknown> =
+      paymentMethod === 'qr'
+        ? {
+            amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+            concept,
+            expiration: 600,
+            generateImage: true,
+            ...(bankAccountId ? { bankAccountId } : {}),
+          }
+        : {
+            amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+            phoneNumber,
+            concept,
+            expiration: 360,
+            ...(bankAccountId ? { bankAccountId } : {}),
+          };
 
     try {
-      const peyResponse = await fetch(PEY_CODI_ENDPOINT, {
+      const peyResponse = await fetch(targetEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -734,9 +753,65 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
         (typeof peyData?.data?.status === 'string' && peyData.data.status.trim()) ||
         'PENDING';
 
+      let qrImage: string | null = null;
+      let qrString: string | null = null;
+      if (paymentMethod === 'qr') {
+        const candidates = [
+          peyData?.qrCode,
+          peyData?.image,
+          peyData?.qrImage,
+          peyData?.data?.qrCode,
+          peyData?.data?.image,
+          peyData?.data?.qrImage,
+        ].filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+
+        const qrStrCandidate = [
+          peyData?.qrString,
+          peyData?.data?.qrString,
+          peyData?.cadenaCodi,
+          peyData?.qr,
+        ].find((v): v is string => typeof v === 'string' && v.trim().length > 0);
+
+        qrString = qrStrCandidate ? qrStrCandidate.trim() : null;
+
+        for (const raw of candidates) {
+          const val = raw.trim();
+          if (val.startsWith('data:image/') || val.startsWith('https://') || val.startsWith('http://')) {
+            qrImage = val;
+            break;
+          }
+          if (/^[A-Za-z0-9+/=]{64,}$/.test(val) && !val.startsWith('{')) {
+            qrImage = `data:image/png;base64,${val}`;
+            break;
+          }
+          qrString = val;
+          qrImage = await QRCode.toDataURL(val, {
+            width: 320,
+            margin: 2,
+            color: { dark: '#1C1917', light: '#FFFFFF' },
+          });
+          break;
+        }
+
+        if (!qrImage && qrString) {
+          qrImage = await QRCode.toDataURL(qrString, {
+            width: 320,
+            margin: 2,
+            color: { dark: '#1C1917', light: '#FFFFFF' },
+          });
+        }
+
+        if (!qrImage) {
+          return res.status(502).json({
+            error: 'Pey generó la transacción pero no devolvió el código QR CoDi.',
+            details: peyData,
+          });
+        }
+      }
+
       const record: PaymentRecord = {
         folio,
-        phoneNumber,
+        phoneNumber: phoneNumber || 'QR_CODI',
         amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
         status: PAID_STATUS_SET.has(status.toUpperCase()) ? 'PAID' : 'PENDING',
         transactionId,
@@ -747,10 +822,13 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
 
       return res.status(peyResponse.status === 201 ? 201 : 200).json({
         ok: true,
+        method: paymentMethod,
         folio: record.folio,
         amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
         transactionId,
         status,
+        qrImage,
+        qrString,
         pey: peyData,
       });
     } catch (err) {

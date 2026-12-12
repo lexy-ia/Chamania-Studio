@@ -11,6 +11,8 @@ import {
   ExternalLink,
   Copy,
   MessageCircle,
+  QrCode,
+  Smartphone,
 } from 'lucide-react';
 import {
   buildChamaniaWhatsappUrl,
@@ -263,7 +265,9 @@ export function LivePortalStudio() {
   const [quoteData, setQuoteData] = useState<QuotePayload | null>(null);
 
   // CoDi Pey State
+  const [codiMethod, setCodiMethod] = useState<'push' | 'qr'>('push');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [qrImage, setQrImage] = useState<string | null>(null);
   const [codiError, setCodiError] = useState('');
   const [submittingCharge, setSubmittingCharge] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'IDLE' | 'PENDING' | 'PAID'>('IDLE');
@@ -418,6 +422,7 @@ export function LivePortalStudio() {
     setQuoteError('');
     setQuoteData(null);
     setPhoneNumber('');
+    setQrImage(null);
     setCodiError('');
     setSubmittingCharge(false);
     setPaymentStatus('IDLE');
@@ -493,6 +498,7 @@ export function LivePortalStudio() {
     setQuoteData(null);
     setPaymentStatus('IDLE');
     setTransactionId(null);
+    setQrImage(null);
     setSharedUrl(null);
     setCodiError('');
     setRemainingAgentMessages(MAX_DEMO_AGENT_MESSAGES);
@@ -567,17 +573,18 @@ export function LivePortalStudio() {
     }
   };
 
-  const handlePeyCharge = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitCodiPayment = async (method: 'push' | 'qr') => {
     if (!quoteData || submittingCharge) return;
 
     const cleanPhone = phoneNumber.replace(/\D/g, '');
-    if (!/^\d{10}$/.test(cleanPhone)) {
+    if (method === 'push' && !/^\d{10}$/.test(cleanPhone)) {
       setCodiError('Ingresa un número celular válido de 10 dígitos.');
       return;
     }
 
     setCodiError('');
+    setQrImage(null);
+    setCodiMethod(method);
     setSubmittingCharge(true);
 
     const controller = new AbortController();
@@ -589,7 +596,8 @@ export function LivePortalStudio() {
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          phoneNumber: cleanPhone,
+          paymentMethod: method,
+          ...(method === 'push' ? { phoneNumber: cleanPhone } : {}),
           amount: 1,
           folio: quoteData.folio,
         }),
@@ -601,6 +609,7 @@ export function LivePortalStudio() {
         message?: string;
         transactionId?: string | null;
         status?: string;
+        qrImage?: string | null;
       } = {};
       try {
         data = rawText ? (JSON.parse(rawText) as typeof data) : {};
@@ -618,6 +627,9 @@ export function LivePortalStudio() {
         return;
       }
 
+      if (method === 'qr') {
+        setQrImage(data.qrImage || null);
+      }
       setTransactionId(data.transactionId);
       const statusUpper = String(data.status || '').toUpperCase();
       if (
@@ -648,6 +660,11 @@ export function LivePortalStudio() {
       window.clearTimeout(timeoutId);
       setSubmittingCharge(false);
     }
+  };
+
+  const handlePeyCharge = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await submitCodiPayment('push');
   };
 
   const sendAgentMessage = async (textToSend: string) => {
@@ -1072,95 +1089,212 @@ export function LivePortalStudio() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#C5A059]">
-                Paso 2 · Cobro Push CoDi vía API de Pey
+                Paso 2 · Cobro CoDi vía API de Pey
               </p>
               <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
                 Activa tu Prototipo Funcional en Vivo ($1.00 MXN)
               </h3>
               <p className="mt-2.5 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
-                Recibe la notificación push directamente en tu app bancaria y
-                desbloquea al instante tu portal web editable y tu agente de IA entrenado.
+                Elige recibir una notificación push en tu celular o generar un código QR CoDi para escanearlo desde la app de tu banco y desbloquear tu portal y agente de IA.
               </p>
             </div>
 
             <div className="lg:col-span-6">
               {paymentStatus === 'IDLE' ? (
-                <form
-                  onSubmit={handlePeyCharge}
-                  className="flex flex-col gap-4 sm:flex-row sm:items-end"
-                >
-                  <div className="flex-1">
-                    <label
-                      htmlFor="inline-codi-phone"
-                      className="block text-xs font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
+                <div>
+                  <div className="mb-4 inline-flex w-full sm:w-auto rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 p-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCodiMethod('push');
+                        setCodiError('');
+                      }}
+                      className={`min-h-[40px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        codiMethod === 'push'
+                          ? 'bg-[#C5A059] text-[#0D0C10] font-semibold'
+                          : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                      }`}
                     >
-                      Número celular a 10 dígitos
-                    </label>
-                    <input
-                      id="inline-codi-phone"
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel-national"
-                      maxLength={10}
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                      placeholder="Ej. 5512345678"
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
-                    />
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Notificación celular</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCodiMethod('qr');
+                        setCodiError('');
+                      }}
+                      className={`min-h-[40px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        codiMethod === 'qr'
+                          ? 'bg-[#C5A059] text-[#0D0C10] font-semibold'
+                          : 'text-[#6B6257] dark:text-[#9E9689] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]'
+                      }`}
+                    >
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Código QR CoDi</span>
+                    </button>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={submittingCharge}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
-                  >
-                    {submittingCharge ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Enviando solicitud...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Enviar cobro CoDi a mi banco</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </>
-                    )}
-                  </button>
-                </form>
-              ) : (
-            <div className="mt-6 rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <Loader2
-                    className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#C5A059]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
-                      Solicitud enviada a tu app bancaria. Esperando confirmación de pago...
-                    </p>
-                    <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
-                      Celular: {phoneNumber} · Transacción: {transactionId} · Monto: $1.00 MXN
-                    </p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
-                      Si no llega el aviso, revisa que ese celular tenga CoDi activado en tu app bancaria y que tu cuenta receptora en Pey esté en estado ACTIVE.
-                    </p>
-                  </div>
+                  {codiMethod === 'push' ? (
+                    <form
+                      onSubmit={handlePeyCharge}
+                      className="flex flex-col gap-4 sm:flex-row sm:items-end"
+                    >
+                      <div className="flex-1">
+                        <label
+                          htmlFor="inline-codi-phone"
+                          className="block text-xs font-medium text-left text-[#5A5247] dark:text-[#D8D1C7]"
+                        >
+                          Número celular a 10 dígitos
+                        </label>
+                        <input
+                          id="inline-codi-phone"
+                          type="tel"
+                          inputMode="numeric"
+                          autoComplete="tel-national"
+                          maxLength={10}
+                          value={phoneNumber}
+                          onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          placeholder="Ej. 5512345678"
+                          className="mt-2 min-h-[46px] w-full rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/80 dark:bg-[#0D0C10]/70 px-4 py-2 font-mono text-base text-[#1C1917] dark:text-[#F5EFE6] tabular-nums placeholder:font-sans placeholder:text-sm placeholder:text-[#8B847A] focus:border-[#C5A059] focus:outline-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submittingCharge}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                      >
+                        {submittingCharge ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <span>Enviando solicitud...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Enviar cobro CoDi</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex flex-col gap-3 rounded-xl border border-[#C5A059]/25 bg-[#FAF8F3]/70 dark:bg-[#0D0C10]/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-xs leading-relaxed text-[#6B6257] dark:text-[#A39B8E]">
+                        Genera un QR de $1.00 MXN para escanearlo desde otro celular o descargarlo y abrirlo en tu app bancaria.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={submittingCharge}
+                        onClick={() => void submitCodiPayment('qr')}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-5 py-2.5 text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673] disabled:opacity-60"
+                      >
+                        {submittingCharge ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <span>Generando QR...</span>
+                          </>
+                        ) : (
+                          <>
+                            <QrCode className="h-4 w-4" aria-hidden="true" />
+                            <span>Generar QR CoDi</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
+              ) : (
+                <div className="rounded-xl border border-[#C5A059]/30 bg-[#FAF8F3]/75 dark:bg-[#0D0C10]/65 p-5">
+                  {codiMethod === 'qr' && qrImage ? (
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                      <div className="mx-auto sm:mx-0 h-40 w-40 shrink-0 rounded-xl border border-[#C5A059]/35 bg-white p-2.5">
+                        <img
+                          src={qrImage}
+                          alt="Código QR CoDi para activar prototipo por $1.00 MXN"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPaymentStatus('IDLE');
-                    setTransactionId(null);
-                    setCodiError('');
-                  }}
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#C5A059]/30 px-3.5 py-1.5 text-xs font-medium text-[#6B6257] dark:text-[#D8D1C7] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
-                >
-                  Cambiar número
-                </button>
-              </div>
-            </div>
+                      <div className="flex-1">
+                        <div className="flex items-start gap-2.5">
+                          <Loader2
+                            className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-[#C5A059]"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="text-sm font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                              Escanea el código QR desde tu app bancaria...
+                            </p>
+                            <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
+                              Transacción: {transactionId} · Monto: $1.00 MXN
+                            </p>
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
+                              Si estás en el mismo celular, guarda la imagen del QR y ábrela desde la opción CoDi → Cargar QR de tu banco.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2.5">
+                          <a
+                            href={qrImage}
+                            download={`codi-${quoteData.folio}.png`}
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#C5A059] bg-[#C5A059] px-3.5 py-1.5 text-xs font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Guardar QR</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaymentStatus('IDLE');
+                              setTransactionId(null);
+                              setQrImage(null);
+                              setCodiError('');
+                            }}
+                            className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#C5A059]/30 px-3.5 py-1.5 text-xs font-medium text-[#6B6257] dark:text-[#D8D1C7] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
+                          >
+                            Cambiar método
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <Loader2
+                          className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#C5A059]"
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
+                            Solicitud enviada a tu app bancaria. Esperando confirmación de pago...
+                          </p>
+                          <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
+                            Celular: {phoneNumber} · Transacción: {transactionId} · Monto: $1.00 MXN
+                          </p>
+                          <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
+                            Si no llega el aviso, puedes cambiar de método arriba y pagar escaneando el código QR CoDi.
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPaymentStatus('IDLE');
+                          setTransactionId(null);
+                          setQrImage(null);
+                          setCodiError('');
+                        }}
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#C5A059]/30 px-3.5 py-1.5 text-xs font-medium text-[#6B6257] dark:text-[#D8D1C7] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
+                      >
+                        Cambiar método
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

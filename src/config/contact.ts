@@ -86,31 +86,31 @@ export interface HowItWorksStep {
 export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
   {
     number: '01',
-    title: 'Diagnóstico IA',
+    title: 'Entrevista con Lexy_IA',
     description:
-      'Lexy_IA te guía con preguntas clave sobre tu negocio, metas, estilo visual y reglas operativas.',
+      'Respondes 6 preguntas clave sobre la esencia de tu marca, metas y estilo visual, y envías tu entrevista cuando estés listo.',
     detail: 'Menos de 2 minutos',
   },
   {
     number: '02',
-    title: 'Arquitectura a medida',
+    title: 'Ver prototipo en vivo',
     description:
-      'El sistema genera tu propuesta técnica con folio único, inversión estimada y la estructura del portal y agente de tu marca.',
-    detail: 'Folio CHM-2026-XXXX',
+      'Activas tu vista previa con un cobro simbólico de $1.00 MXN vía CoDi (notificación celular o QR) desde la app de tu banco.',
+    detail: 'Notificación o QR CoDi',
   },
   {
     number: '03',
-    title: 'Cobro CoDi instantáneo vía Pey',
+    title: 'Portal, código y cotización',
     description:
-      'Envías un anticipo simbólico de $1.00 MXN vía notificación push CoDi directo a tu app bancaria.',
-    detail: 'API /codi/pn en vivo',
+      'Descargas tu código HTML listo, pruebas tu agente de IA entrenado y despliegas tu cotización personalizada con Chamania.',
+    detail: 'Descarga inmediata',
   },
   {
     number: '04',
-    title: 'Entrega automática por Webhook',
+    title: 'Pedido 100% a medida',
     description:
-      'Al confirmarse el pago se desbloquea tu portal funcional, el agente de IA entrenado, el enlace compartible y el código HTML listo.',
-    detail: 'Descarga inmediata',
+      'Inicias tu pedido por WhatsApp para construir una solución única que capture el corazón y propósito de tu marca.',
+    detail: 'Atención directa',
   },
 ];
 

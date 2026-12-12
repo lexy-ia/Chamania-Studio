@@ -80,15 +80,15 @@ export default function App() {
 
       <main>
         {/* 1. HERO EDITORIAL ABIERTO Y RESPIRABLE (SIN LOGO REPETIDO) */}
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+        <section className="mx-auto max-w-6xl px-5 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
             <div className="flex flex-col items-start lg:col-span-8">
               <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A6B26] dark:text-[#C5A059]">
                 Portales Web · Apps · Asistentes con IA
               </p>
 
               <h1
-                className="mt-4 max-w-3xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
+                className="mt-3 max-w-3xl font-serif font-semibold tracking-tight text-left text-[#1C1917] dark:text-[#F5EFE6]"
                 style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.65rem)', lineHeight: 1.08 }}
               >
                 Tu portal web y asistente inteligente, listos en minutos.
@@ -117,19 +117,19 @@ export default function App() {
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">01</dt>
                   <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
-                    Entrevista rápida de arquitectura con Lexy_IA
+                    Entrevista breve con Lexy_IA sobre tu marca
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">02</dt>
                   <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
-                    Activación simbólica por $1 MXN vía CoDi
+                    Activa y mira tu prototipo en vivo ($1 MXN)
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="font-mono text-[11px] text-[#9A6B26] dark:text-[#C5A059]">03</dt>
                   <dd className="flex-1 text-left text-[#5A5247] dark:text-[#C4BDB2]">
-                    Vista previa en pantalla completa y código HTML
+                    Descarga tu código HTML, cotiza e inicia tu pedido
                   </dd>
                 </div>
               </dl>

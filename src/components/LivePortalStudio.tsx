@@ -13,6 +13,9 @@ import {
   MessageCircle,
   QrCode,
   Smartphone,
+  ChevronDown,
+  ChevronUp,
+  FileText,
 } from 'lucide-react';
 import {
   buildChamaniaWhatsappUrl,
@@ -263,6 +266,7 @@ export function LivePortalStudio() {
   const [generatingQuote, setGeneratingQuote] = useState(false);
   const [quoteError, setQuoteError] = useState('');
   const [quoteData, setQuoteData] = useState<QuotePayload | null>(null);
+  const [quoteExpanded, setQuoteExpanded] = useState(false);
 
   // CoDi Pey State
   const [codiMethod, setCodiMethod] = useState<'push' | 'qr'>('push');
@@ -421,6 +425,7 @@ export function LivePortalStudio() {
     setGeneratingQuote(false);
     setQuoteError('');
     setQuoteData(null);
+    setQuoteExpanded(false);
     setPhoneNumber('');
     setQrImage(null);
     setCodiError('');
@@ -496,6 +501,7 @@ export function LivePortalStudio() {
     setAnswers(presetAnswers);
     setStepIndex(6);
     setQuoteData(null);
+    setQuoteExpanded(false);
     setPaymentStatus('IDLE');
     setTransactionId(null);
     setQrImage(null);
@@ -566,10 +572,9 @@ export function LivePortalStudio() {
         {
           id: 'q-done',
           sender: 'lexy',
-          text: `Gracias. Diseñando la propuesta técnica, arquitectura y portal para ${updatedAnswers[0]}...`,
+          text: `¡Listo! Ya capturé la esencia de ${updatedAnswers[0]}. Presiona "Enviar entrevista" para preparar tu prototipo en vivo, o "Empezar de nuevo" si quieres ajustar alguna respuesta.`,
         },
       ]);
-      void requestQuote(updatedAnswers);
     }
   };
 
@@ -806,7 +811,7 @@ export function LivePortalStudio() {
     }
   };
 
-  const activeStep = paymentStatus === 'PAID' ? 4 : paymentStatus === 'PENDING' ? 3 : quoteData ? 2 : 1;
+  const activeStep = paymentStatus === 'PAID' ? 3 : quoteData ? 2 : 1;
 
   return (
     <section
@@ -830,31 +835,27 @@ export function LivePortalStudio() {
             className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#C5A059]/30 px-3.5 py-2 text-xs font-medium text-[#6B6257] dark:text-[#E5C67E] transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reiniciar entrevista</span>
+            <span>Empezar de nuevo</span>
           </button>
         )}
       </div>
 
-      {/* 5-Step Indicator Strip */}
+      {/* 4-Step Indicator Strip */}
       <div className="mt-6 flex flex-col gap-1.5 border-t border-b border-[#C5A059]/20 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5 text-[#6B6257] dark:text-[#9E9689]">
         <span className={activeStep === 1 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
           1. Entrevista con Lexy_IA
         </span>
         <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
         <span className={activeStep === 2 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
-          2. Cotización aproximada
+          2. Ver prototipo en vivo ($1.00 MXN)
         </span>
         <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
         <span className={activeStep === 3 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
-          3. Activación CoDi ($1.00MXN)
+          3. Prototipo, código HTML y cotización
         </span>
         <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
-        <span className={activeStep === 4 ? 'font-semibold text-[#9A6B26] dark:text-[#E5C67E]' : ''}>
-          4. Estudio de Entrega Chamania
-        </span>
-        <span aria-hidden="true" className="hidden sm:inline text-[#C5A059]/60">·</span>
-        <span className={activeStep === 4 ? 'font-medium text-[#9A6B26] dark:text-[#C5A059]' : ''}>
-          5. Seguimiento vía whatsapp para personalizar
+        <span className={activeStep === 3 ? 'font-medium text-[#9A6B26] dark:text-[#C5A059]' : ''}>
+          4. Iniciar pedido a medida
         </span>
       </div>
 
@@ -1001,6 +1002,32 @@ export function LivePortalStudio() {
           );
         })()}
 
+        {stepIndex >= 6 && !quoteData && !generatingQuote && (
+          <div className="mt-5 flex flex-col gap-3 border-t border-[#C5A059]/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs sm:text-sm font-normal text-[#6B6257] dark:text-[#9E9689]">
+              ¿Todo listo con tus respuestas? Envíalas para preparar tu prototipo interactivo.
+            </p>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={resetStudio}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#C5A059]/35 bg-transparent px-5 py-2 text-sm font-medium text-[#6B6257] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Empezar de nuevo</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void requestQuote(answers)}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-6 py-2 text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
+              >
+                <span>Enviar entrevista</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {quoteError && (
           <div
             role="alert"
@@ -1018,84 +1045,19 @@ export function LivePortalStudio() {
         )}
       </div>
 
-      {/* PROPUESTA TÉCNICA Y COTIZACIÓN */}
-      {quoteData && (
-        <div className="mt-8 rounded-2xl border border-[#C5A059]/25 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 backdrop-blur-xs">
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#C5A059]/20 pb-4">
-            <div>
-              <p className="text-xs font-medium text-[#9A6B26] dark:text-[#C5A059]">
-                {quoteData.businessName} · {quoteData.solutionType}
-              </p>
-              <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
-                Propuesta Técnica y Cotización
-              </h3>
-            </div>
-            <div className="text-left sm:text-right">
-              <span className="block text-[11px] text-[#6B6257] dark:text-[#9E9689]">Folio único</span>
-              <span className="font-mono text-sm font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
-                {quoteData.folio}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div>
-              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Arquitectura recomendada</p>
-              <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
-                {quoteData.quote.recommendedArchitecture}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Tiempo estimado</p>
-              <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] tabular-nums">
-                {quoteData.quote.estimatedTimeline}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Inversión total</p>
-              <p className="mt-1 font-serif text-2xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
-                {quoteData.quote.totalInvestmentMxn}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 border-t border-[#C5A059]/15 pt-4">
-            <p className="text-xs font-normal text-left text-[#6B6257] dark:text-[#9E9689]">Resumen ejecutivo</p>
-            <p className="mt-1.5 max-w-4xl text-xs sm:text-sm font-normal leading-relaxed text-left text-[#5A5247] dark:text-[#B6AFA4]">
-              {quoteData.quote.executiveSummary}
-            </p>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3 border-t border-[#C5A059]/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
-              ¿Quieres platicar directamente para concretar alcances, tiempos y arranque?
-            </p>
-            <a
-              href={buildWhatsappHandoffUrl(quoteData)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059]/40 bg-transparent px-5 py-2 text-xs sm:text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E] whitespace-nowrap shrink-0 transition-colors hover:bg-[#C5A059] hover:text-[#0D0C10]"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Platicar por WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* PASO 2: ACTIVACIÓN CON CODI ($1.00 MXN VÍA PEY) */}
+      {/* PASO 2 (AHORA PRIMERO TRAS ENVIAR LA ENTREVISTA): VER PROTOTIPO EN VIVO ($1.00 MXN VÍA PEY) */}
       {quoteData && paymentStatus !== 'PAID' && (
         <div className="mt-8 rounded-2xl border border-[#C5A059]/35 bg-white/75 dark:bg-[#15141B]/65 p-6 sm:p-8 lg:p-10 backdrop-blur-xs">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-left text-[#9A6B26] dark:text-[#C5A059]">
-                Paso 2 · Cobro CoDi vía API de Pey
+                Paso 2 · Ver tu Prototipo en Vivo
               </p>
               <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-left text-[#1C1917] dark:text-[#F5EFE6]">
-                Activa tu Prototipo Funcional en Vivo ($1.00 MXN)
+                Mira y descarga el prototipo de {quoteData.businessName} ($1.00 MXN)
               </h3>
               <p className="mt-2.5 text-xs sm:text-sm font-normal leading-relaxed text-left text-[#6B6257] dark:text-[#A39B8E]">
-                Elige recibir una notificación push en tu celular o generar un código QR CoDi para escanearlo desde la app de tu banco y desbloquear tu portal y agente de IA.
+                Activa tu prototipo por $1.00 MXN vía CoDi (notificación celular o QR) para abrir tu portal interactivo, descargar el código HTML listo, probar tu agente de IA y consultar tu cotización personalizada con Chamania.
               </p>
             </div>
 
@@ -1325,16 +1287,6 @@ export function LivePortalStudio() {
             </div>
 
             <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              <a
-                href={buildWhatsappHandoffUrl(quoteData)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-4 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Solicitar arranque formal por WhatsApp</span>
-              </a>
-
               <button
                 type="button"
                 onClick={() => void handleSharePortal()}
@@ -1677,6 +1629,120 @@ export function LivePortalStudio() {
                   {agentError}
                 </p>
               )}
+            </div>
+          )}
+
+          {/* TWO PRIMARY NEXT-STEP BUTTONS: COTIZACIÓN CON CHAMANIA + INICIAR PEDIDO */}
+          <div className="mt-8 flex flex-col gap-4 border-t border-[#C5A059]/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                ¿Listo para llevar {quoteData.businessName} a su versión final?
+              </p>
+              <p className="mt-0.5 text-xs text-[#6B6257] dark:text-[#9E9689]">
+                Consulta tu inversión estimada o inicia tu pedido directamente por WhatsApp.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                aria-expanded={quoteExpanded}
+                onClick={() => setQuoteExpanded((prev) => !prev)}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#C5A059]/45 bg-transparent px-5 py-2.5 text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#E5C67E] whitespace-nowrap transition-colors hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+              >
+                <FileText className="h-4 w-4 shrink-0 text-[#C5A059]" aria-hidden="true" />
+                <span>Cotización con Chamania</span>
+                {quoteExpanded ? (
+                  <ChevronUp className="h-4 w-4 shrink-0 text-[#C5A059]" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#C5A059]" aria-hidden="true" />
+                )}
+              </button>
+
+              <a
+                href={buildWhatsappHandoffUrl(quoteData)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap transition-colors hover:bg-[#D7B673]"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Iniciar pedido</span>
+              </a>
+            </div>
+          </div>
+
+          {/* EXPANDABLE QUOTE SECTION (PERSONALIZED & CAPTURING THE HEART OF THE BRAND) */}
+          {quoteExpanded && (
+            <div className="mt-6 rounded-2xl border border-[#C5A059]/30 bg-[#FAF8F3]/85 dark:bg-[#0D0C10]/70 p-6 sm:p-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#C5A059]/20 pb-4">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059]">
+                    Cotización con Chamania · {quoteData.solutionType}
+                  </p>
+                  <h4 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                    Diseño 100% personalizado para {quoteData.businessName}
+                  </h4>
+                </div>
+                <div className="text-left sm:text-right">
+                  <span className="block text-[11px] text-[#6B6257] dark:text-[#9E9689]">Folio único</span>
+                  <span className="font-mono text-sm font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
+                    {quoteData.folio}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-5 rounded-xl border border-[#C5A059]/25 bg-white/80 dark:bg-[#15141B]/75 px-5 py-4">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#4A443C] dark:text-[#E5DED3]">
+                  En Chamania no usamos moldes ni plantillas genéricas: cada proyecto se diseña y construye{' '}
+                  <strong className="font-semibold text-[#9A6B26] dark:text-[#E5C67E]">
+                    100% personalizado, capturando el corazón, la esencia y la intención única de tu marca
+                  </strong>{' '}
+                  para que tus clientes sientan quién eres desde el primer clic.
+                </p>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div>
+                  <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Arquitectura recomendada</p>
+                  <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    {quoteData.quote.recommendedArchitecture}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Tiempo estimado</p>
+                  <p className="mt-1 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] tabular-nums">
+                    {quoteData.quote.estimatedTimeline}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">Inversión estimada</p>
+                  <p className="mt-1 font-serif text-2xl font-semibold text-[#9A6B26] dark:text-[#E5C67E] tabular-nums">
+                    {quoteData.quote.totalInvestmentMxn}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 border-t border-[#C5A059]/15 pt-4">
+                <p className="text-xs font-normal text-left text-[#6B6257] dark:text-[#9E9689]">Resumen ejecutivo</p>
+                <p className="mt-1.5 max-w-4xl text-xs sm:text-sm font-normal leading-relaxed text-left text-[#5A5247] dark:text-[#B6AFA4]">
+                  {quoteData.quote.executiveSummary}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3 border-t border-[#C5A059]/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs font-normal text-[#6B6257] dark:text-[#9E9689]">
+                  Afinemos juntos cada detalle visual y funcional de tu proyecto por WhatsApp.
+                </p>
+                <a
+                  href={buildWhatsappHandoffUrl(quoteData)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#C5A059] bg-[#C5A059] px-5 py-2 text-xs sm:text-sm font-semibold text-[#0D0C10] whitespace-nowrap shrink-0 transition-colors hover:bg-[#D7B673]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Iniciar pedido</span>
+                </a>
+              </div>
             </div>
           )}
         </div>

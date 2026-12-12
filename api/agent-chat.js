@@ -22,7 +22,11 @@ function sanitizeText(value, maxLen) {
 }
 
 async function verifyPeyTransactionPaid(transactionId, folio) {
-  const peyApiKey = process.env.PEY_API_KEY?.trim();
+  const peyApiKey = process.env.PEY_API_KEY
+    ?.trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/^Bearer\s+/i, '')
+    .trim();
   if (!peyApiKey || !/^[A-Za-z0-9_-]{4,80}$/.test(transactionId)) {
     return false;
   }

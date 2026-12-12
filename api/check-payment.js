@@ -37,7 +37,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido. Usa GET o POST.' });
   }
 
-  const peyApiKey = process.env.PEY_API_KEY?.trim();
+  const peyApiKey = process.env.PEY_API_KEY
+    ?.trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/^Bearer\s+/i, '')
+    .trim();
   if (!peyApiKey) {
     return res.status(503).json({
       error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
@@ -71,6 +75,7 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${peyApiKey}`,
           Accept: 'application/json',
         },
+        signal: AbortSignal.timeout(12000),
       },
     );
 

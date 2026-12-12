@@ -580,10 +580,14 @@ export function LivePortalStudio() {
     setCodiError('');
     setSubmittingCharge(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+
     try {
       const response = await fetch('/api/create-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           phoneNumber: cleanPhone,
           amount: 1,
@@ -634,9 +638,14 @@ export function LivePortalStudio() {
         setPaymentStatus('PENDING');
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'No se pudo conectar con /api/create-payment.';
-      setCodiError(message);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setCodiError('El servidor tardó demasiado en responder al enviar el cobro a Pey. Verifica tu variable PEY_API_KEY e intenta de nuevo.');
+      } else {
+        const message = err instanceof Error ? err.message : 'No se pudo conectar con /api/create-payment.';
+        setCodiError(message);
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmittingCharge(false);
     }
   };
@@ -1132,6 +1141,9 @@ export function LivePortalStudio() {
                     </p>
                     <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
                       Celular: {phoneNumber} · Transacción: {transactionId} · Monto: $1.00 MXN
+                    </p>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6257] dark:text-[#9E9689]">
+                      Si no llega el aviso, revisa que ese celular tenga CoDi activado en tu app bancaria y que tu cuenta receptora en Pey esté en estado ACTIVE.
                     </p>
                   </div>
                 </div>

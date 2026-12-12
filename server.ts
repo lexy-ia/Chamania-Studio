@@ -648,7 +648,11 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
   // 3. CREACIÓN REAL DE COBRO PUSH CODI VÍA API DE PEY (/api/create-payment)
   // --------------------------------------------------------------------------
   app.post('/api/create-payment', async (req: Request, res: Response) => {
-    const peyApiKey = process.env.PEY_API_KEY?.trim();
+    const peyApiKey = process.env.PEY_API_KEY
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
+      .replace(/^Bearer\s+/i, '')
+      .trim();
     if (!peyApiKey) {
       return res.status(503).json({
         error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
@@ -674,6 +678,15 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
     const rawFolio = sanitizeText(req.body?.folio, 32).toUpperCase();
     const folio = /^[A-Z0-9-]{4,32}$/.test(rawFolio) ? rawFolio : `CHM-${Date.now()}`;
 
+    const bankAccountId = process.env.PEY_BANK_ACCOUNT_ID?.trim();
+    const requestPayload: Record<string, unknown> = {
+      amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+      phoneNumber,
+      concept: `Anticipo Chamania ${folio}`.slice(0, 40),
+      expiration: 360,
+      ...(bankAccountId ? { bankAccountId } : {}),
+    };
+
     try {
       const peyResponse = await fetch(PEY_CODI_ENDPOINT, {
         method: 'POST',
@@ -681,12 +694,8 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
           'Content-Type': 'application/json',
           Authorization: `Bearer ${peyApiKey}`,
         },
-        body: JSON.stringify({
-          amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
-          phoneNumber,
-          concept: `Anticipo Chamania ${folio}`.slice(0, 40),
-          expiration: 360,
-        }),
+        body: JSON.stringify(requestPayload),
+        signal: AbortSignal.timeout(15000),
       });
 
       const rawText = await peyResponse.text();
@@ -756,7 +765,11 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
   // 4. CONSULTA REAL DE ESTATUS DE PAGO CODI EN PEY (/api/check-payment)
   // --------------------------------------------------------------------------
   const handleCheckPayment = async (req: Request, res: Response) => {
-    const peyApiKey = process.env.PEY_API_KEY?.trim();
+    const peyApiKey = process.env.PEY_API_KEY
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
+      .replace(/^Bearer\s+/i, '')
+      .trim();
     if (!peyApiKey) {
       return res.status(503).json({
         error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
@@ -788,6 +801,7 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
             Authorization: `Bearer ${peyApiKey}`,
             Accept: 'application/json',
           },
+          signal: AbortSignal.timeout(12000),
         },
       );
 

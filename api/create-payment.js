@@ -29,7 +29,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido. Usa POST.' });
   }
 
-  const peyApiKey = process.env.PEY_API_KEY?.trim();
+  const peyApiKey = process.env.PEY_API_KEY
+    ?.trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/^Bearer\s+/i, '')
+    .trim();
   if (!peyApiKey) {
     return res.status(503).json({
       error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
@@ -57,6 +61,14 @@ export default async function handler(req, res) {
     const folio = /^[A-Z0-9-]{4,32}$/.test(rawFolio) ? rawFolio : `CHM-${Date.now()}`;
 
     const concept = `Anticipo Chamania ${folio}`.slice(0, 40);
+    const bankAccountId = process.env.PEY_BANK_ACCOUNT_ID?.trim();
+    const requestPayload = {
+      phoneNumber: cleanPhone,
+      amount: PROTOTYPE_AMOUNT_MXN,
+      concept,
+      expiration: 360,
+      ...(bankAccountId ? { bankAccountId } : {}),
+    };
 
     const peyResponse = await fetch(PEY_CODI_ENDPOINT, {
       method: 'POST',
@@ -64,12 +76,8 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${peyApiKey}`,
       },
-      body: JSON.stringify({
-        phoneNumber: cleanPhone,
-        amount: PROTOTYPE_AMOUNT_MXN,
-        concept,
-        expiration: 360,
-      }),
+      body: JSON.stringify(requestPayload),
+      signal: AbortSignal.timeout(15000),
     });
 
     const rawText = await peyResponse.text();

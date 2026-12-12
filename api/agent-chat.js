@@ -5,10 +5,60 @@ global.quoteStore = global.quoteStore || new Map();
 global.agentUsageStore = global.agentUsageStore || new Map();
 
 const MAX_DEMO_AGENT_MESSAGES = 10;
+const PEY_TRANSACTION_BASE_URL = 'https://api.pey.mx/transaction';
+const PAID_STATUS_SET = new Set([
+  'PAID',
+  'PAGADO',
+  'LIQUIDADO',
+  'LIQUIDATED',
+  'SETTLED',
+  'COMPLETED',
+  'APPROVED',
+]);
 
 function sanitizeText(value, maxLen) {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, maxLen);
+}
+
+async function verifyPeyTransactionPaid(transactionId, folio) {
+  const peyApiKey = process.env.PEY_API_KEY?.trim();
+  if (!peyApiKey || !/^[A-Za-z0-9_-]{4,80}$/.test(transactionId)) {
+    return false;
+  }
+  try {
+    const res = await fetch(
+      `${PEY_TRANSACTION_BASE_URL}/${encodeURIComponent(transactionId)}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${peyApiKey}`,
+          Accept: 'application/json',
+        },
+      },
+    );
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => ({}));
+    const rawStatus =
+      (typeof data?.status === 'string' && data.status.trim()) ||
+      (typeof data?.data?.status === 'string' && data.data.status.trim()) ||
+      (typeof data?.state === 'string' && data.state.trim()) ||
+      '';
+    const isPaid =
+      PAID_STATUS_SET.has(rawStatus.toUpperCase()) ||
+      Boolean(data?.datePaid || data?.data?.datePaid);
+    if (isPaid) {
+      global.paidFolios.set(folio, {
+        folio,
+        status: 'PAID',
+        transactionId,
+        paidAt: data?.datePaid || data?.paidAt || new Date().toISOString(),
+      });
+    }
+    return isPaid;
+  } catch {
+    return false;
+  }
 }
 
 export default async function handler(req, res) {
@@ -26,15 +76,22 @@ export default async function handler(req, res) {
   try {
     const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
     const message = sanitizeText(req.body?.message, 600);
+    const transactionId = sanitizeText(req.body?.transactionId, 80);
     if (!folio || !message) {
       return res.status(400).json({ error: 'Falta el folio o el mensaje.' });
     }
 
-    const payment = global.paidFolios.get(folio);
+    let payment = global.paidFolios.get(folio);
     if (!payment || payment.status !== 'PAID') {
-      return res.status(403).json({
-        error: 'Activa tu prototipo vía CoDi para probar el agente de IA en vivo.',
-      });
+      const verifiedLive = transactionId
+        ? await verifyPeyTransactionPaid(transactionId, folio)
+        : false;
+      if (!verifiedLive) {
+        return res.status(403).json({
+          error: 'Activa tu prototipo vía CoDi para probar el agente de IA en vivo.',
+        });
+      }
+      payment = global.paidFolios.get(folio);
     }
 
     const usedCount = global.agentUsageStore.get(folio) ?? 0;

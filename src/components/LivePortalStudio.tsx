@@ -268,7 +268,6 @@ export function LivePortalStudio() {
   const [submittingCharge, setSubmittingCharge] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'IDLE' | 'PENDING' | 'PAID'>('IDLE');
   const [transactionId, setTransactionId] = useState<string | null>(null);
-  const [simulatingPay, setSimulatingPay] = useState(false);
 
   // Delivery Studio State
   const [activeLabTab, setActiveLabTab] = useState<'mockup' | 'agent'>('mockup');
@@ -309,20 +308,70 @@ export function LivePortalStudio() {
     }
   }, [agentMessages, agentLoading]);
 
-  // 3-second polling to GET /api/pey-status?folio=...
+  // 3-second polling to GET /api/check-payment?transactionId=...
   useEffect(() => {
-    if (paymentStatus !== 'PENDING' || !quoteData?.folio) return;
+    if (paymentStatus !== 'PENDING' || !transactionId || !quoteData?.folio) return;
 
     const folio = quoteData.folio;
+    const currentTxId = transactionId;
     let active = true;
+
+    const paidStatuses = new Set([
+      'PAID',
+      'PAGADO',
+      'LIQUIDADO',
+      'LIQUIDATED',
+      'SETTLED',
+      'COMPLETED',
+      'APPROVED',
+    ]);
+    const terminalErrorStatuses = new Set([
+      'FAILED',
+      'EXPIRED',
+      'CANCELLED',
+      'CANCELED',
+      'REJECTED',
+      'RECHAZADO',
+      'EXPIRADO',
+      'CANCELADO',
+    ]);
 
     const checkStatus = async () => {
       try {
-        const res = await fetch(`/api/pey-status?folio=${encodeURIComponent(folio)}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as { status?: string; transactionId?: string | null };
-        if (active && data.status === 'PAID') {
-          setTransactionId(data.transactionId ?? `CODI-${folio}`);
+        const res = await fetch(
+          `/api/check-payment?transactionId=${encodeURIComponent(currentTxId)}&folio=${encodeURIComponent(folio)}`,
+        );
+        const rawText = await res.text();
+        let data: {
+          status?: string;
+          normalizedStatus?: string;
+          isPaid?: boolean;
+          transactionId?: string | null;
+          error?: string;
+          message?: string;
+        } = {};
+        try {
+          data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+        } catch {
+          data = {};
+        }
+
+        if (!active) return;
+
+        if (!res.ok) {
+          const exactErr =
+            data.error ||
+            data.message ||
+            rawText ||
+            `Error HTTP ${res.status} al consultar el estatus en Pey.`;
+          setCodiError(exactErr);
+          return;
+        }
+
+        const statusUpper = String(data.normalizedStatus || data.status || '').toUpperCase();
+        if (data.isPaid || paidStatuses.has(statusUpper)) {
+          setCodiError('');
+          setTransactionId(data.transactionId ?? currentTxId);
           setPaymentStatus('PAID');
           setRemainingAgentMessages(MAX_DEMO_AGENT_MESSAGES);
           setAgentMessages([
@@ -332,9 +381,18 @@ export function LivePortalStudio() {
               text: quoteData.agentPersona.greeting,
             },
           ]);
+          return;
         }
-      } catch {
-        // Keep polling smoothly
+
+        if (terminalErrorStatuses.has(statusUpper)) {
+          setCodiError(`El cobro CoDi terminó con estatus: ${data.status || statusUpper}.`);
+          setPaymentStatus('IDLE');
+        }
+      } catch (err) {
+        if (active) {
+          const msg = err instanceof Error ? err.message : 'Error de red consultando Pey.';
+          setCodiError(msg);
+        }
       }
     };
 
@@ -343,7 +401,7 @@ export function LivePortalStudio() {
       active = false;
       window.clearInterval(intervalId);
     };
-  }, [paymentStatus, quoteData]);
+  }, [paymentStatus, transactionId, quoteData]);
 
   const resetStudio = () => {
     setStepIndex(0);
@@ -511,7 +569,7 @@ export function LivePortalStudio() {
 
   const handlePeyCharge = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!quoteData) return;
+    if (!quoteData || submittingCharge) return;
 
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     if (!/^\d{10}$/.test(cleanPhone)) {
@@ -523,53 +581,46 @@ export function LivePortalStudio() {
     setSubmittingCharge(true);
 
     try {
-      const response = await fetch('/api/pey-charge', {
+      const response = await fetch('/api/create-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phoneNumber: cleanPhone,
+          amount: 1,
           folio: quoteData.folio,
         }),
       });
 
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setCodiError(data.error || 'No se pudo enviar el cobro CoDi.');
-        return;
-      }
-
-      setPaymentStatus('PENDING');
-    } catch {
-      setCodiError('No se pudo conectar con la API de Pey.');
-    } finally {
-      setSubmittingCharge(false);
-    }
-  };
-
-  const handleSimulateWebhook = async () => {
-    if (!quoteData || simulatingPay) return;
-    setSimulatingPay(true);
-    setCodiError('');
-
-    try {
-      const res = await fetch('/api/pey-simulate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ folio: quoteData.folio }),
-      });
-
-      const data = (await res.json()) as {
-        status?: string;
-        transactionId?: string;
+      const rawText = await response.text();
+      let data: {
         error?: string;
-      };
-      if (!res.ok) {
-        setCodiError(data.error || 'No se pudo confirmar el webhook simulado.');
+        message?: string;
+        transactionId?: string | null;
+        status?: string;
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
+
+      if ((response.status !== 200 && response.status !== 201) || !data.transactionId) {
+        const exactError =
+          data.error ||
+          data.message ||
+          rawText ||
+          `Error HTTP ${response.status} al crear el cobro CoDi en Pey.`;
+        setCodiError(exactError);
         return;
       }
 
-      if (data.status === 'PAID') {
-        setTransactionId(data.transactionId ?? `CODI-JURADO-${quoteData.folio}`);
+      setTransactionId(data.transactionId);
+      const statusUpper = String(data.status || '').toUpperCase();
+      if (
+        ['PAID', 'PAGADO', 'LIQUIDADO', 'LIQUIDATED', 'SETTLED', 'COMPLETED', 'APPROVED'].includes(
+          statusUpper,
+        )
+      ) {
         setPaymentStatus('PAID');
         setRemainingAgentMessages(MAX_DEMO_AGENT_MESSAGES);
         setAgentMessages([
@@ -579,11 +630,14 @@ export function LivePortalStudio() {
             text: quoteData.agentPersona.greeting,
           },
         ]);
+      } else {
+        setPaymentStatus('PENDING');
       }
-    } catch {
-      setCodiError('Error al ejecutar la confirmación simulada.');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo conectar con /api/create-payment.';
+      setCodiError(message);
     } finally {
-      setSimulatingPay(false);
+      setSubmittingCharge(false);
     }
   };
 
@@ -609,6 +663,7 @@ export function LivePortalStudio() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           folio: quoteData.folio,
+          transactionId,
           message: clean,
           businessName: quoteData.businessName,
           brandTone: quoteData.brandTone,
@@ -1060,17 +1115,6 @@ export function LivePortalStudio() {
                     </>
                   )}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={handleSimulateWebhook}
-                  disabled={simulatingPay}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-start text-xs font-medium text-[#9A6B26] dark:text-[#C5A059] underline underline-offset-4 transition-opacity hover:opacity-80 disabled:opacity-60"
-                >
-                  {simulatingPay
-                    ? 'Confirmando webhook...'
-                    : 'Simular confirmación de Webhook (Modo Jurado)'}
-                </button>
               </div>
             </form>
           ) : (
@@ -1086,29 +1130,33 @@ export function LivePortalStudio() {
                       Solicitud enviada a tu app bancaria. Esperando confirmación de pago...
                     </p>
                     <p className="mt-1 text-xs text-[#6B6257] dark:text-[#9E9689] tabular-nums">
-                      Celular: {phoneNumber} · Folio: {quoteData.folio} · Monto: $1.00 MXN
+                      Celular: {phoneNumber} · Transacción: {transactionId} · Monto: $1.00 MXN
                     </p>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleSimulateWebhook}
-                  disabled={simulatingPay}
-                  className="inline-flex min-h-[44px] items-center justify-center px-2 py-2 text-xs font-medium text-[#9A6B26] dark:text-[#C5A059] underline underline-offset-4 whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 disabled:opacity-60"
+                  onClick={() => {
+                    setPaymentStatus('IDLE');
+                    setTransactionId(null);
+                    setCodiError('');
+                  }}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#C5A059]/30 px-3.5 py-1.5 text-xs font-medium text-[#6B6257] dark:text-[#D8D1C7] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5A059] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
                 >
-                  {simulatingPay
-                    ? 'Confirmando webhook...'
-                    : 'Simular confirmación de Webhook (Modo Jurado)'}
+                  Cambiar número
                 </button>
               </div>
             </div>
           )}
 
           {codiError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E]">
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-[#C5A059]/45 bg-[#C5A059]/10 px-4 py-3 text-sm font-medium text-[#9A6B26] dark:text-[#E5C67E]"
+            >
               {codiError}
-            </p>
+            </div>
           )}
         </div>
       )}

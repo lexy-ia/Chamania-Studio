@@ -10,7 +10,17 @@ const __dirname = path.dirname(__filename);
 
 const PORT = 3000;
 const PEY_CODI_ENDPOINT = 'https://api.pey.mx/codi/pn';
+const PEY_TRANSACTION_BASE_URL = 'https://api.pey.mx/transaction';
 const PROTOTYPE_ACTIVATION_AMOUNT_MXN = 1;
+const PAID_STATUS_SET = new Set([
+  'PAID',
+  'PAGADO',
+  'LIQUIDADO',
+  'LIQUIDATED',
+  'SETTLED',
+  'COMPLETED',
+  'APPROVED',
+]);
 
 interface QuoteRecord {
   folio: string;
@@ -94,6 +104,71 @@ function sanitizeHexColor(value: unknown, fallback: string): string {
 function sanitizeText(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, maxLen);
+}
+
+function extractPeyError(payload: unknown, rawText: string, fallbackStatus: number): string {
+  if (payload && typeof payload === 'object') {
+    const obj = payload as Record<string, unknown>;
+    if (typeof obj.message === 'string' && obj.message.trim()) {
+      return obj.message.trim();
+    }
+    if (typeof obj.error === 'string' && obj.error.trim()) {
+      return obj.error.trim();
+    }
+    if (Array.isArray(obj.message) && obj.message.length > 0) {
+      return obj.message.map((item) => String(item)).join(', ');
+    }
+    if (typeof obj.details === 'string' && obj.details.trim()) {
+      return obj.details.trim();
+    }
+  }
+  if (typeof rawText === 'string' && rawText.trim()) {
+    return rawText.trim().slice(0, 300);
+  }
+  return `Pey respondió con error HTTP ${fallbackStatus}.`;
+}
+
+async function verifyPeyTransactionPaid(transactionId: string, folio: string): Promise<boolean> {
+  const peyApiKey = process.env.PEY_API_KEY?.trim();
+  if (!peyApiKey || !/^[A-Za-z0-9_-]{4,80}$/.test(transactionId)) {
+    return false;
+  }
+  try {
+    const res = await fetch(
+      `${PEY_TRANSACTION_BASE_URL}/${encodeURIComponent(transactionId)}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${peyApiKey}`,
+          Accept: 'application/json',
+        },
+      },
+    );
+    if (!res.ok) return false;
+    const data = (await res.json().catch(() => ({}))) as Record<string, any>;
+    const rawStatus =
+      (typeof data?.status === 'string' && data.status.trim()) ||
+      (typeof data?.data?.status === 'string' && data.data.status.trim()) ||
+      (typeof data?.state === 'string' && data.state.trim()) ||
+      '';
+    const isPaid =
+      PAID_STATUS_SET.has(rawStatus.toUpperCase()) ||
+      Boolean(data?.datePaid || data?.data?.datePaid);
+    if (isPaid) {
+      paymentStore.set(folio, {
+        folio,
+        phoneNumber: typeof data?.phoneNumber === 'string' ? data.phoneNumber : '',
+        amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+        status: 'PAID',
+        transactionId,
+        mode: 'live',
+        paidAt: Date.now(),
+      });
+    }
+    return isPaid;
+  } catch {
+    return false;
+  }
 }
 
 function verifyStandardWebhook(
@@ -433,17 +508,24 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
   // --------------------------------------------------------------------------
   app.post('/api/agent-chat', async (req: Request, res: Response) => {
     try {
-      const folio = sanitizeText(req.body?.folio, 32);
+      const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
       const message = sanitizeText(req.body?.message, 600);
+      const transactionId = sanitizeText(req.body?.transactionId, 80);
       if (!folio || !message) {
         return res.status(400).json({ error: 'Falta el folio o el mensaje.' });
       }
 
-      const payment = paymentStore.get(folio);
+      let payment = paymentStore.get(folio);
       if (!payment || payment.status !== 'PAID') {
-        return res.status(403).json({
-          error: 'Activa tu prototipo vía CoDi para probar el agente de IA en vivo.',
-        });
+        const verifiedLive = transactionId
+          ? await verifyPeyTransactionPaid(transactionId, folio)
+          : false;
+        if (!verifiedLive) {
+          return res.status(403).json({
+            error: 'Activa tu prototipo vía CoDi para probar el agente de IA en vivo.',
+          });
+        }
+        payment = paymentStore.get(folio);
       }
 
       const usedCount = agentUsageStore.get(folio) ?? 0;
@@ -563,44 +645,34 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
   });
 
   // --------------------------------------------------------------------------
-  // 3. COBRO PUSH CODI VÍA API DE PEY (/codi/pn)
+  // 3. CREACIÓN REAL DE COBRO PUSH CODI VÍA API DE PEY (/api/create-payment)
   // --------------------------------------------------------------------------
-  app.post('/api/pey-charge', async (req: Request, res: Response) => {
+  app.post('/api/create-payment', async (req: Request, res: Response) => {
+    const peyApiKey = process.env.PEY_API_KEY?.trim();
+    if (!peyApiKey) {
+      return res.status(503).json({
+        error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
+      });
+    }
+
     const rawPhone = req.body?.phoneNumber ?? req.body?.phone;
     const phoneNumber = sanitizeText(rawPhone, 15).replace(/\D/g, '');
-    const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
-
     if (!/^\d{10}$/.test(phoneNumber)) {
       return res.status(400).json({
         error: 'Ingresa un número celular válido de 10 dígitos en México.',
       });
     }
 
-    if (!/^[A-Z0-9-]{4,32}$/.test(folio)) {
+    const rawAmount = req.body?.amount ?? PROTOTYPE_ACTIVATION_AMOUNT_MXN;
+    const parsedAmount = Number(rawAmount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount !== PROTOTYPE_ACTIVATION_AMOUNT_MXN) {
       return res.status(400).json({
-        error: 'Folio de propuesta inválido.',
+        error: 'El monto autorizado para activar el prototipo es de $1.00 MXN.',
       });
     }
 
-    const peyApiKey = process.env.PEY_API_KEY?.trim();
-
-    if (!peyApiKey) {
-      const demoRecord: PaymentRecord = {
-        folio,
-        phoneNumber,
-        amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
-        status: 'PENDING',
-        transactionId: null,
-        mode: 'demo',
-        paidAt: null,
-      };
-      paymentStore.set(folio, demoRecord);
-      return res.json({
-        folio: demoRecord.folio,
-        status: demoRecord.status,
-        mode: demoRecord.mode,
-      });
-    }
+    const rawFolio = sanitizeText(req.body?.folio, 32).toUpperCase();
+    const folio = /^[A-Z0-9-]{4,32}$/.test(rawFolio) ? rawFolio : `CHM-${Date.now()}`;
 
     try {
       const peyResponse = await fetch(PEY_CODI_ENDPOINT, {
@@ -622,66 +694,174 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
         }),
       });
 
-      const peyData = (await peyResponse.json().catch(() => ({}))) as Record<string, unknown>;
+      const rawText = await peyResponse.text();
+      let peyData: Record<string, any> = {};
+      try {
+        peyData = rawText ? (JSON.parse(rawText) as Record<string, any>) : {};
+      } catch {
+        peyData = {};
+      }
 
       if (!peyResponse.ok) {
+        const exactMessage = extractPeyError(peyData, rawText, peyResponse.status);
         return res.status(peyResponse.status).json({
-          error:
-            typeof peyData.message === 'string'
-              ? peyData.message
-              : 'La pasarela CoDi no pudo enviar la notificación push.',
+          error: exactMessage,
+          statusCode: peyResponse.status,
+          details: peyData,
         });
       }
 
       const transactionId =
-        typeof peyData.transactionId === 'string' ? peyData.transactionId : null;
+        (typeof peyData?.transactionId === 'string' && peyData.transactionId.trim()) ||
+        (typeof peyData?.id === 'string' && peyData.id.trim()) ||
+        (typeof peyData?.data?.transactionId === 'string' && peyData.data.transactionId.trim()) ||
+        (typeof peyData?.data?.id === 'string' && peyData.data.id.trim()) ||
+        null;
+
+      if (!transactionId) {
+        return res.status(502).json({
+          error: 'Pey respondió correctamente pero no devolvió un ID de transacción.',
+          details: peyData,
+        });
+      }
+
+      const status =
+        (typeof peyData?.status === 'string' && peyData.status.trim()) ||
+        (typeof peyData?.data?.status === 'string' && peyData.data.status.trim()) ||
+        'PENDING';
 
       const record: PaymentRecord = {
         folio,
         phoneNumber,
         amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
-        status: 'PENDING',
+        status: PAID_STATUS_SET.has(status.toUpperCase()) ? 'PAID' : 'PENDING',
         transactionId,
         mode: 'live',
-        paidAt: null,
+        paidAt: PAID_STATUS_SET.has(status.toUpperCase()) ? Date.now() : null,
       };
       paymentStore.set(folio, record);
 
-      return res.json({
+      return res.status(peyResponse.status === 201 ? 201 : 200).json({
+        ok: true,
         folio: record.folio,
-        status: record.status,
-        transactionId: record.transactionId,
-        mode: record.mode,
+        amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+        transactionId,
+        status,
+        pey: peyData,
       });
-    } catch {
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       return res.status(502).json({
-        error: 'No se pudo conectar con la API CoDi de Pey. Intenta nuevamente.',
+        error: `Error de conexión con la API de Pey: ${message}`,
       });
     }
   });
 
   // --------------------------------------------------------------------------
-  // 4. POLLING DE ESTADO DE PAGO CODI
+  // 4. CONSULTA REAL DE ESTATUS DE PAGO CODI EN PEY (/api/check-payment)
   // --------------------------------------------------------------------------
-  app.get('/api/pey-status', (req: Request, res: Response) => {
-    const folio = sanitizeText(req.query?.folio, 32).toUpperCase();
-    if (!folio) {
-      return res.status(400).json({ error: 'Folio requerido.' });
+  const handleCheckPayment = async (req: Request, res: Response) => {
+    const peyApiKey = process.env.PEY_API_KEY?.trim();
+    if (!peyApiKey) {
+      return res.status(503).json({
+        error: 'PEY_API_KEY no está configurada en las variables de entorno del servidor.',
+      });
     }
 
-    const record = paymentStore.get(folio);
-    if (!record) {
-      return res.status(404).json({ error: 'No existe un cobro activo para este folio.' });
+    const rawTxId =
+      req.method === 'GET'
+        ? req.query?.transactionId ?? req.query?.id
+        : req.body?.transactionId ?? req.body?.id;
+    const transactionId = sanitizeText(rawTxId, 80);
+
+    if (!/^[A-Za-z0-9_-]{4,80}$/.test(transactionId)) {
+      return res.status(400).json({
+        error: 'Se requiere un ID de transacción válido para consultar en Pey.',
+      });
     }
 
-    return res.json({
-      folio: record.folio,
-      status: record.status,
-      transactionId: record.transactionId,
-      paidAt: record.paidAt,
-      mode: record.mode,
-    });
-  });
+    const rawFolio =
+      req.method === 'GET' ? req.query?.folio : req.body?.folio;
+    const requestFolio = sanitizeText(rawFolio, 32).toUpperCase();
+
+    try {
+      const peyResponse = await fetch(
+        `${PEY_TRANSACTION_BASE_URL}/${encodeURIComponent(transactionId)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${peyApiKey}`,
+            Accept: 'application/json',
+          },
+        },
+      );
+
+      const rawText = await peyResponse.text();
+      let peyData: Record<string, any> = {};
+      try {
+        peyData = rawText ? (JSON.parse(rawText) as Record<string, any>) : {};
+      } catch {
+        peyData = {};
+      }
+
+      if (!peyResponse.ok) {
+        const exactMessage = extractPeyError(peyData, rawText, peyResponse.status);
+        return res.status(peyResponse.status).json({
+          error: exactMessage,
+          statusCode: peyResponse.status,
+          details: peyData,
+        });
+      }
+
+      const rawStatus =
+        (typeof peyData?.status === 'string' && peyData.status.trim()) ||
+        (typeof peyData?.data?.status === 'string' && peyData.data.status.trim()) ||
+        (typeof peyData?.state === 'string' && peyData.state.trim()) ||
+        (peyData?.datePaid || peyData?.paidAt ? 'PAID' : 'PENDING');
+
+      const normalizedStatus = rawStatus.toUpperCase();
+      const isPaid =
+        PAID_STATUS_SET.has(normalizedStatus) ||
+        Boolean(peyData?.datePaid || peyData?.data?.datePaid);
+
+      const resolvedFolio =
+        sanitizeText(peyData?.metadata?.externalMetadata?.folio, 32).toUpperCase() ||
+        sanitizeText(peyData?.metadata?.folio, 32).toUpperCase() ||
+        (/^[A-Z0-9-]{4,32}$/.test(requestFolio) ? requestFolio : '');
+
+      if (isPaid && resolvedFolio) {
+        const existing = paymentStore.get(resolvedFolio);
+        paymentStore.set(resolvedFolio, {
+          folio: resolvedFolio,
+          phoneNumber: existing?.phoneNumber || '',
+          amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
+          status: 'PAID',
+          transactionId,
+          mode: 'live',
+          paidAt: Date.now(),
+        });
+      }
+
+      return res.json({
+        ok: true,
+        transactionId,
+        status: rawStatus,
+        normalizedStatus,
+        isPaid,
+        folio: resolvedFolio || undefined,
+        paidAt: peyData?.datePaid ?? peyData?.paidAt ?? null,
+        pey: peyData,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return res.status(502).json({
+        error: `Error al consultar el estatus en Pey: ${message}`,
+      });
+    }
+  };
+
+  app.get('/api/check-payment', handleCheckPayment);
+  app.post('/api/check-payment', handleCheckPayment);
 
   // --------------------------------------------------------------------------
   // 5. WEBHOOK OFICIAL DE PEY (codi.pn.payment_received)
@@ -734,37 +914,6 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
     }
 
     return res.json({ received: true });
-  });
-
-  // --------------------------------------------------------------------------
-  // 6. SIMULACIÓN DE CONFIRMACIÓN DE WEBHOOK (MODO JURADO / DEMO)
-  // --------------------------------------------------------------------------
-  app.post('/api/pey-simulate', (req: Request, res: Response) => {
-    const folio = sanitizeText(req.body?.folio, 32).toUpperCase();
-    if (!/^[A-Z0-9-]{4,32}$/.test(folio)) {
-      return res.status(400).json({ error: 'Folio de propuesta inválido.' });
-    }
-
-    const existing = paymentStore.get(folio);
-    const updated: PaymentRecord = {
-      folio,
-      phoneNumber: existing?.phoneNumber || '0000000000',
-      amount: PROTOTYPE_ACTIVATION_AMOUNT_MXN,
-      status: 'PAID',
-      transactionId:
-        existing?.transactionId ||
-        `CODI-JURADO-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
-      mode: existing?.mode || 'demo',
-      paidAt: Date.now(),
-    };
-    paymentStore.set(folio, updated);
-
-    return res.json({
-      folio: updated.folio,
-      status: updated.status,
-      transactionId: updated.transactionId,
-      paidAt: updated.paidAt,
-    });
   });
 
   if (process.env.NODE_ENV !== 'production') {

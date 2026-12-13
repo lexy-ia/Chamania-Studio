@@ -170,7 +170,7 @@ const INTENT_RULES: Array<{
     resolve: () => ({
       intent: 'PRECIOS',
       reply:
-        'Manejamos 4 niveles de arquitectura en MXN: Landing & Cobro CoDi desde $8,500 MXN, PWA + Agente IA desde $24,500 MXN, App Android Nativa desde $32,000 MXN y Complementos Modulares desde $5,500 MXN.',
+        'Manejamos 4 niveles de arquitectura en MXN: Landing & Cobro CoDi desde $2,500 MXN, PWA + Agente de IA desde $6,500 MXN, App Android Nativa desde $12,500 MXN y Complementos Modulares desde $1,500 MXN.',
       action: {
         label: 'Ir al cotizador interactivo',
         type: 'scroll-quote',

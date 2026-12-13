@@ -66,10 +66,10 @@ export default async function handler(req, res) {
     const prompt = `Eres Lexy_IA, arquitecta de soluciones B2B de Chamania Studio (ingeniería de portales web, apps Android/PWA, agentes de IA y cobros CoDi sin comisiones en México).
 
 Catálogo oficial de referencia Chamania Studio:
-- "Landing & Cobro CoDi": Desde $8,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
-- "PWA + Agente de IA": Desde $24,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
-- "App Android Nativa": Desde $32,000 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
-- "Complementos Modulares": Desde $5,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
+- "Landing & Cobro CoDi": Desde $2,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
+- "PWA + Agente de IA": Desde $6,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
+- "App Android Nativa": Desde $12,500 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
+- "Complementos Modulares": Desde $1,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
 
 Respuestas del cliente:
 1. Empresa y giro: "${businessName}"
@@ -184,7 +184,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
           sanitizeText(parsed.recommendedArchitecture, 180) ||
           `${solutionType} con agente IA y pasarela CoDi vía Pey`,
         estimatedTimeline: sanitizeText(parsed.estimatedTimeline, 80) || '3 a 5 semanas',
-        totalInvestmentMxn: sanitizeText(parsed.totalInvestmentMxn, 60) || '$19,500 MXN',
+        totalInvestmentMxn: sanitizeText(parsed.totalInvestmentMxn, 60) || '$6,500 MXN',
         executiveSummary:
           sanitizeText(parsed.executiveSummary, 500) ||
           `Portal y asistente enfocado en resolver "${mainProblem}" para ${businessName}.`,

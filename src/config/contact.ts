@@ -11,10 +11,10 @@ export const CHAMANIA_CONTACT = {
   supportEmail: 'alexandra.soto.sto@gmail.com',
   whatsappNumber: '527299583938',
   whatsappDisplay: '+52 729 958 3938',
-  instagramHandle: '@chamania.studio',
-  instagramUrl: 'https://instagram.com/chamania.studio',
-  facebookName: 'Chamania Studio',
-  facebookUrl: 'https://facebook.com/chamaniastudio',
+  instagramHandle: '@chamania_lexy_ia',
+  instagramUrl: 'https://www.instagram.com/chamania_lexy_ia/',
+  facebookName: 'chamania.lexy.ia',
+  facebookUrl: 'https://www.facebook.com/chamania.lexy.ia',
   googlePlayUrl: 'https://play.google.com/store/apps',
   privacyUrl: './privacidad.html',
   studioPrivacyUrl: './privacidad-studio.html',
@@ -43,7 +43,7 @@ export interface ServiceCardData {
 export const SERVICE_CARDS: ServiceCardData[] = [
   {
     id: 'landing-codi',
-    tag: 'Desde $8,500 MXN',
+    tag: 'Desde $2,500 MXN',
     title: 'Landing & Cobro CoDi',
     description:
       'Sitio web responsivo, catálogo de servicios y cobros directos con CoDi mediante la API de Pey.',
@@ -51,7 +51,7 @@ export const SERVICE_CARDS: ServiceCardData[] = [
   },
   {
     id: 'pwa-ia',
-    tag: 'Desde $24,500 MXN',
+    tag: 'Desde $6,500 MXN',
     title: 'PWA + Agente de IA',
     description:
       'Aplicación web instalable, asistente de IA entrenado con tus precios/horarios y automatización de citas o cobros.',
@@ -60,7 +60,7 @@ export const SERVICE_CARDS: ServiceCardData[] = [
   },
   {
     id: 'android-nativa',
-    tag: 'Desde $32,000 MXN',
+    tag: 'Desde $12,500 MXN',
     title: 'App Android Nativa',
     description:
       'Empaquetado nativo listo para Google Play con arquitectura offline/local-first y máxima privacidad.',
@@ -68,7 +68,7 @@ export const SERVICE_CARDS: ServiceCardData[] = [
   },
   {
     id: 'complementos',
-    tag: 'Desde $5,500 MXN',
+    tag: 'Desde $1,500 MXN',
     title: 'Complementos Modulares',
     description:
       'Integración de pasarela CoDi (API de Pey), agente de IA dedicado o panel administrativo para sitios existentes.',

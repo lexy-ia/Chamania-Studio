@@ -303,10 +303,10 @@ async function createServer() {
       const prompt = `Eres Lexy_IA, arquitecta de soluciones B2B de Chamania Studio (ingeniería de portales web, apps Android/PWA, agentes de IA y cobros CoDi sin comisiones en México).
 
 Catálogo oficial de referencia Chamania Studio:
-- "Landing & Cobro CoDi": Desde $8,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
-- "PWA + Agente de IA": Desde $24,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
-- "App Android Nativa": Desde $32,000 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
-- "Complementos Modulares": Desde $5,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
+- "Landing & Cobro CoDi": Desde $2,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
+- "PWA + Agente de IA": Desde $6,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
+- "App Android Nativa": Desde $12,500 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
+- "Complementos Modulares": Desde $1,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
 
 Respuestas de la entrevista de 6 preguntas del cliente:
 1. Empresa y giro: "${businessName}"
@@ -430,7 +430,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
             sanitizeText(parsed.recommendedArchitecture, 180) ||
             `${solutionType} con agente IA y pasarela CoDi vía Pey`,
           estimatedTimeline: sanitizeText(parsed.estimatedTimeline, 80) || '3 a 5 semanas',
-          totalInvestmentMxn: sanitizeText(parsed.totalInvestmentMxn, 60) || '$19,500 MXN',
+          totalInvestmentMxn: sanitizeText(parsed.totalInvestmentMxn, 60) || '$6,500 MXN',
           executiveSummary:
             sanitizeText(parsed.executiveSummary, 500) ||
             `Portal y asistente enfocado en resolver "${mainProblem}" para ${businessName}.`,
@@ -609,7 +609,7 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
 
       const systemInstruction = `Eres Lexy_IA de Chamania Studio ("Ingeniería de la intención").
 Responde en español con tono sobrio, elegante y resolutivo en texto plano limpio (sin asteriscos ni Markdown), en máximo 3 líneas por respuesta.
-Contexto oficial: desarrollamos portales web, PWA + Agente de IA y Apps Android en México con cobros CoDi sin comisiones vía Pey (prototipo en vivo por $1.00 MXN); también somos creadores de Chamania · Smart Sanctuary (18 santuarios ilustrados, offline/local-first).
+Contexto oficial: desarrollamos portales web, PWA + Agente de IA y Apps Android en México con cobros CoDi sin comisiones vía Pey (prototipo en vivo por $1.00 MXN). Paquetes oficiales: Landing & Cobro CoDi desde $2,500 MXN, PWA + Agente de IA desde $6,500 MXN, App Android Nativa desde $12,500 MXN y Complementos Modulares desde $1,500 MXN. También somos creadores de Chamania · Smart Sanctuary (18 santuarios ilustrados, offline/local-first).
 Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotizador en la página (#pruebalo) o escribir directamente a alexandra.soto.sto@gmail.com.`;
 
       const historyRaw = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];

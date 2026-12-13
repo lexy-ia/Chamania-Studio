@@ -28,6 +28,30 @@ export function Navbar({
   onOpenTerms,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
+
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuMounted(true);
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setMenuVisible(true);
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        if (raf2) window.cancelAnimationFrame(raf2);
+      };
+    }
+
+    setMenuVisible(false);
+    const timer = window.setTimeout(() => {
+      setMenuMounted(false);
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -77,7 +101,7 @@ export function Navbar({
               onClick={onToggleTheme}
               aria-label={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
               title={isDark ? 'Cambiar a versión luz' : 'Cambiar a versión obsidiana'}
-              className="inline-flex min-h-[42px] min-w-[42px] sm:min-h-[44px] sm:min-w-[44px] items-center justify-center rounded-full text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[42px] min-w-[42px] sm:min-h-[44px] sm:min-w-[44px] items-center justify-center rounded-full text-[#9A6B26] dark:text-[#C5A059] transition-colors duration-200 hover:bg-black/5 dark:hover:bg-white/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               {isDark ? (
                 <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -91,7 +115,7 @@ export function Navbar({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="Abrir menú completo"
-              className="inline-flex min-h-[42px] sm:min-h-[44px] items-center gap-2 rounded-md px-2 sm:px-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-colors hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+              className="inline-flex min-h-[42px] sm:min-h-[44px] items-center gap-2 rounded-md px-2 sm:px-3 text-xs font-medium tracking-[0.16em] text-[#9A6B26] dark:text-[#C5A059] transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5EFE6] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
             >
               <svg width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true">
                 <line x1="0" y1="2" x2="20" y2="2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -104,16 +128,20 @@ export function Navbar({
       </header>
 
       {/* Slide-over Hamburger Menu Drawer */}
-      {menuOpen && (
+      {menuMounted && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Menú principal de navegación"
-          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+          className={`fixed inset-0 z-50 flex justify-end backdrop-blur-sm transition-[background-color,opacity] duration-500 ease-out ${
+            menuVisible ? 'bg-black/65 opacity-100' : 'bg-black/0 opacity-0 pointer-events-none'
+          }`}
           onClick={() => setMenuOpen(false)}
         >
           <div
-            className="flex h-full w-full max-w-sm flex-col justify-between overflow-y-auto border-l border-[#C5A059]/25 bg-[#FAF8F3] dark:bg-[#15141B] p-6 text-[#1C1917] dark:text-[#F5EFE6]"
+            className={`flex h-full w-full max-w-sm flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#C5A059]/25 bg-[#FAF8F3] dark:bg-[#15141B] p-6 text-[#1C1917] dark:text-[#F5EFE6] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+              menuVisible ? 'translate-x-0' : 'translate-x-full'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div>

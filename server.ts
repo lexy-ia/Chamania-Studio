@@ -92,6 +92,7 @@ function getGeminiClient(): GoogleGenAI {
       headers: {
         'User-Agent': 'aistudio-build',
       },
+      timeout: 22000,
     },
   });
 }
@@ -228,19 +229,25 @@ function parseGeminiJson<T = Record<string, unknown>>(rawText: string | undefine
   return JSON.parse(cleaned || '{}') as T;
 }
 
-async function generateContentWithRetry(
+async function generateContentFast(
   ai: GoogleGenAI,
-  params: Parameters<GoogleGenAI['models']['generateContent']>[0],
+  buildParams: (
+    model: string,
+    thinkingLevel: ThinkingLevel,
+  ) => Parameters<GoogleGenAI['models']['generateContent']>[0],
 ) {
   try {
-    return await ai.models.generateContent(params);
+    return await ai.models.generateContent(
+      buildParams('gemini-3.5-flash-lite', ThinkingLevel.MINIMAL),
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (/\b(500|502|503|504)\b|UNAVAILABLE|overloaded|fetch failed/i.test(msg)) {
-      await new Promise((resolve) => setTimeout(resolve, 650));
-      return await ai.models.generateContent(params);
+    if (/\b(400|403)\b|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+      throw err;
     }
-    throw err;
+    return await ai.models.generateContent(
+      buildParams('gemini-4-hydrogen', ThinkingLevel.LOW),
+    );
   }
 }
 
@@ -300,34 +307,25 @@ async function createServer() {
       const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
       const folio = `CHM-2026-${suffix}`;
 
-      const prompt = `Eres Lexy_IA, arquitecta de soluciones B2B de Chamania Studio (ingeniería de portales web, apps Android/PWA, agentes de IA y cobros CoDi sin comisiones en México).
+      const prompt = `Eres Lexy_IA de Chamania Studio (México). Catálogo: Landing & Cobro CoDi desde $2,500 MXN; PWA + Agente de IA desde $6,500 MXN; App Android Nativa desde $12,500 MXN; Complementos Modulares desde $1,500 MXN.
+Cliente:
+- Empresa y giro: "${businessName}"
+- Problema principal: "${mainProblem}"
+- Paquete elegido: "${solutionType}"
+- Estilo visual: "${visualStyle}"
+- Tono de marca: "${brandTone}"
+- Datos clave y precios: "${priorityFeature}"
 
-Catálogo oficial de referencia Chamania Studio:
-- "Landing & Cobro CoDi": Desde $2,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
-- "PWA + Agente de IA": Desde $6,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
-- "App Android Nativa": Desde $12,500 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
-- "Complementos Modulares": Desde $1,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
+Devuelve JSON breve y directo (frases cortas de 1 línea por campo, sin rodeos):
+1. Propuesta técnica y cotización realista en MXN coherente con "${solutionType}" (arquitectura, semanas, inversión total y resumen ejecutivo en 1-2 frases).
+2. Micro-portal para "${businessName}" con primaryColor y accentColor en #RRGGBB de buen contraste acordes a "${visualStyle}", titular editorial, heroSubheadline, 3 navItems cortos, 3 servicios con precio realista en MXN en priceMxn, CTA principal, concepto CoDi (codiServiceLabel y codiSampleAmountMxn), métrica clave y scheduleText/locationText/contactText sin inventar teléfonos ni direcciones ficticias.
+3. Agente de IA entrenado con tono "${brandTone}" y datos "${priorityFeature}", más 3 preguntas sugeridas cortas.`;
 
-Respuestas de la entrevista de 6 preguntas del cliente:
-1. Empresa y giro: "${businessName}"
-2. Problema principal a resolver/automatizar: "${mainProblem}"
-3. Solución elegida: "${solutionType}"
-4. Estilo visual y paleta deseada: "${visualStyle}"
-5. Tono de marca y asistente: "${brandTone}"
-6. Entrenamiento / prioridad operativa (horarios, servicios con precios, preguntas frecuentes o prioridad): "${priorityFeature}"
-
-Genera en español ejecutivo, claro y listo para demo en vivo:
-1. Propuesta Técnica y Cotización realista en MXN coherente con el paquete "${solutionType}", con arquitectura recomendada, tiempo estimado (en semanas) y resumen ejecutivo orientado a retorno de inversión.
-2. Configuración completa de un micro-portal boutique personalizado para "${businessName}":
-   - Colores primaryColor y accentColor en formato #RRGGBB acordes al estilo "${visualStyle}" (asegura buen contraste).
-   - Titular editorial de alto impacto, propuesta de valor redactada por Lexy_IA en heroSubheadline, 3 elementos de navegación, 3 tarjetas de servicios/productos principales con precio realista en MXN en priceMxn (ej. "$450 MXN", reflejando los precios indicados en el punto 6 cuando existan), botón CTA principal, concepto de cobro vía CoDi (codiServiceLabel y codiSampleAmountMxn), métrica clave, y datos reales de horario (scheduleText), ubicación/cobertura (locationText) y contacto directo (contactText) sin inventar teléfonos ni direcciones físicas ficticias.
-3. Configuración del Agente de IA del negocio entrenado estrictamente con el tono "${brandTone}" y los datos reales capturados en el punto 6 ("${priorityFeature}"). Incluye 3 preguntas sugeridas relevantes para probar ese entrenamiento.`;
-
-      const response = await generateContentWithRetry(ai, {
-        model: 'gemini-4-hydrogen',
+      const response = await generateContentFast(ai, (model, thinkingLevel) => ({
+        model,
         contents: prompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -413,7 +411,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
             ],
           },
         },
-      });
+      }));
 
       const parsed = parseGeminiJson<Record<string, any>>(response.text);
 
@@ -572,14 +570,14 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
         ? `Conversación previa:\n${historyLines}\n\nCliente: ${message}`
         : `Cliente: ${message}`;
 
-      const response = await generateContentWithRetry(ai, {
-        model: 'gemini-4-hydrogen',
+      const response = await generateContentFast(ai, (model, thinkingLevel) => ({
+        model,
         contents,
         config: {
           systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel },
         },
-      });
+      }));
 
       const nextCount = usedCount + 1;
       agentUsageStore.set(folio, nextCount);
@@ -627,14 +625,14 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
         ? `Conversación previa:\n${historyLines}\n\nVisitante: ${message}`
         : `Visitante: ${message}`;
 
-      const response = await generateContentWithRetry(ai, {
-        model: 'gemini-4-hydrogen',
+      const response = await generateContentFast(ai, (model, thinkingLevel) => ({
+        model,
         contents,
         config: {
           systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel },
         },
-      });
+      }));
 
       return res.json({
         reply:

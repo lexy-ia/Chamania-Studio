@@ -44,6 +44,7 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
         headers: {
           'User-Agent': 'aistudio-build',
         },
+        timeout: 15000,
       },
     });
 
@@ -51,14 +52,30 @@ Para dudas abiertas o proyectos específicos, invita siempre a iniciar el cotiza
       ? `Conversación previa:\n${historyLines}\n\nVisitante: ${message}`
       : `Visitante: ${message}`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents,
-      config: {
-        systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      },
-    });
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+        },
+      });
+    } catch (firstErr) {
+      const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
+      if (/\b(400|403)\b|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+        throw firstErr;
+      }
+      response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+    }
 
     return res.status(200).json({
       reply:

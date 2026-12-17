@@ -24,6 +24,24 @@ function parseGeminiJson(rawText) {
   return JSON.parse(cleaned || '{}');
 }
 
+async function generateContentFast(ai, buildParams) {
+  try {
+    return await ai.models.generateContent(
+      buildParams('gemini-3.5-flash-lite', ThinkingLevel.MINIMAL),
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/\b(400|403)\b|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+      throw err;
+    }
+    return await ai.models.generateContent(
+      buildParams('gemini-4-hydrogen', ThinkingLevel.LOW),
+    );
+  }
+}
+
+export const maxDuration = 30;
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método no permitido' });
@@ -57,38 +75,32 @@ export default async function handler(req, res) {
         headers: {
           'User-Agent': 'aistudio-build',
         },
+        timeout: 20000,
       },
     });
 
     const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
     const folio = `CHM-2026-${suffix}`;
 
-    const prompt = `Eres Lexy_IA, arquitecta de soluciones B2B de Chamania Studio (ingeniería de portales web, apps Android/PWA, agentes de IA y cobros CoDi sin comisiones en México).
+    const prompt = `Eres Lexy_IA de Chamania Studio (México). Catálogo: Landing & Cobro CoDi desde $2,500 MXN; PWA + Agente de IA desde $6,500 MXN; App Android Nativa desde $12,500 MXN; Complementos Modulares desde $1,500 MXN.
+Cliente:
+- Empresa y giro: "${businessName}"
+- Problema principal: "${mainProblem}"
+- Paquete elegido: "${solutionType}"
+- Estilo visual: "${visualStyle}"
+- Tono de marca: "${brandTone}"
+- Datos clave y precios: "${priorityFeature}"
 
-Catálogo oficial de referencia Chamania Studio:
-- "Landing & Cobro CoDi": Desde $2,500 MXN (sitio web responsivo, catálogo de servicios y cobros CoDi vía Pey).
-- "PWA + Agente de IA": Desde $6,500 MXN (app web instalable, agente de IA entrenado con precios/horarios y automatización de citas/cobros).
-- "App Android Nativa": Desde $12,500 MXN (empaquetado nativo listo para Google Play con arquitectura offline/local-first).
-- "Complementos Modulares": Desde $1,500 MXN (integración de pasarela CoDi, agente IA o panel administrativo para sitios existentes).
+Devuelve JSON breve y directo (frases cortas de 1 línea por campo, sin rodeos):
+1. Propuesta técnica y cotización realista en MXN coherente con "${solutionType}" (arquitectura, semanas, inversión total y resumen ejecutivo en 1-2 frases).
+2. Micro-portal para "${businessName}" con primaryColor y accentColor en #RRGGBB de buen contraste acordes a "${visualStyle}", titular editorial, heroSubheadline, 3 navItems cortos, 3 servicios con precio realista en MXN en priceMxn, CTA principal, concepto CoDi (codiServiceLabel y codiSampleAmountMxn), métrica clave y scheduleText/locationText/contactText sin inventar teléfonos ni direcciones ficticias.
+3. Agente de IA entrenado con tono "${brandTone}" y datos "${priorityFeature}", más 3 preguntas sugeridas cortas.`;
 
-Respuestas del cliente:
-1. Empresa y giro: "${businessName}"
-2. Problema principal a resolver/automatizar: "${mainProblem}"
-3. Solución elegida: "${solutionType}"
-4. Estilo visual y paleta deseada: "${visualStyle}"
-5. Tono de marca y asistente: "${brandTone}"
-6. Entrenamiento / prioridad operativa: "${priorityFeature}"
-
-Genera en español ejecutivo, claro y listo para demo en vivo:
-1. Propuesta Técnica y Cotización realista en MXN coherente con "${solutionType}", con arquitectura recomendada, tiempo estimado (en semanas) y resumen ejecutivo orientado a retorno de inversión.
-2. Configuración completa de un micro-portal boutique personalizado para "${businessName}" con colores primaryColor y accentColor en #RRGGBB acordes a "${visualStyle}", titular editorial, propuesta de valor en heroSubheadline, 3 elementos de navegación, 3 tarjetas de servicios/productos con precio en MXN (priceMxn), botón CTA principal, concepto de cobro vía CoDi (codiServiceLabel y codiSampleAmountMxn), métrica clave, y datos reales de horario (scheduleText), ubicación/cobertura (locationText) y contacto directo (contactText) sin inventar teléfonos ni direcciones ficticias.
-3. Configuración del Agente de IA entrenado con el tono "${brandTone}" y los datos "${priorityFeature}". Incluye 3 preguntas sugeridas relevantes.`;
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+    const response = await generateContentFast(ai, (model, thinkingLevel) => ({
+      model,
       contents: prompt,
       config: {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        thinkingConfig: { thinkingLevel },
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -168,7 +180,7 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
           ],
         },
       },
-    });
+    }));
 
     const parsed = parseGeminiJson(response.text);
     const record = {
@@ -253,8 +265,17 @@ Genera en español ejecutivo, claro y listo para demo en vivo:
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('[Vercel generate-quote error]:', message);
-    return res.status(500).json({
-      error: 'No se pudo completar la solicitud con Gemini en este momento.',
+    const statusMatch = message.match(/\b(400|403|404|429|504)\b/);
+    const statusCode = statusMatch ? Number(statusMatch[1]) : 500;
+    return res.status(statusCode >= 400 && statusCode < 600 ? statusCode : 500).json({
+      error:
+        statusCode === 403 || statusCode === 400
+          ? 'Verifica tu GEMINI_API_KEY en las variables de entorno.'
+          : statusCode === 429
+            ? 'Se alcanzó el límite temporal de solicitudes a Gemini. Intenta en unos segundos.'
+            : statusCode === 504
+              ? 'Gemini tardó demasiado en responder. Presiona Reintentar.'
+              : 'No se pudo completar la solicitud con Gemini en este momento.',
     });
   }
 }

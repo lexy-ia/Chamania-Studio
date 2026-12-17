@@ -141,6 +141,7 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
         headers: {
           'User-Agent': 'aistudio-build',
         },
+        timeout: 15000,
       },
     });
 
@@ -148,14 +149,30 @@ Responde usando fielmente esos horarios, precios y reglas en español claro (má
       ? `Conversación previa:\n${historyLines}\n\nCliente: ${message}`
       : `Cliente: ${message}`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents,
-      config: {
-        systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      },
-    });
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+        },
+      });
+    } catch (firstErr) {
+      const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
+      if (/\b(400|403)\b|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+        throw firstErr;
+      }
+      response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+    }
 
     const nextCount = usedCount + 1;
     global.agentUsageStore.set(folio, nextCount);

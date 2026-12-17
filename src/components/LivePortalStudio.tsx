@@ -294,6 +294,7 @@ export function LivePortalStudio() {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const agentContainerRef = useRef<HTMLDivElement | null>(null);
   const activeBlobUrlRef = useRef<string | null>(null);
+  const quoteAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
@@ -422,6 +423,10 @@ export function LivePortalStudio() {
         text: `Hola, soy Lexy_IA de Chamania. Responderemos unas preguntas breves para diseñar tu portal y asistente. ${BASE_QUESTIONS[0].prompt}`,
       },
     ]);
+    if (quoteAbortRef.current) {
+      quoteAbortRef.current.abort();
+      quoteAbortRef.current = null;
+    }
     setGeneratingQuote(false);
     setQuoteError('');
     setQuoteData(null);
@@ -447,14 +452,34 @@ export function LivePortalStudio() {
     setRemainingAgentMessages(MAX_DEMO_AGENT_MESSAGES);
   };
 
+  const cancelQuoteRequest = () => {
+    if (quoteAbortRef.current) {
+      quoteAbortRef.current.abort('manual');
+      quoteAbortRef.current = null;
+    }
+    setGeneratingQuote(false);
+    setQuoteError('Se detuvo la espera. Tus respuestas siguen guardadas; intenta de nuevo cuando tu conexión esté estable.');
+  };
+
   const requestQuote = async (finalAnswers: string[]) => {
+    if (quoteAbortRef.current) {
+      quoteAbortRef.current.abort('superseded');
+    }
+    const controller = new AbortController();
+    quoteAbortRef.current = controller;
+
     setGeneratingQuote(true);
     setQuoteError('');
+
+    const timeoutId = window.setTimeout(() => {
+      controller.abort('timeout');
+    }, 35000);
 
     try {
       const response = await fetch('/api/generate-quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           businessName: finalAnswers[0],
           mainProblem: finalAnswers[1],
@@ -474,15 +499,37 @@ export function LivePortalStudio() {
       }
 
       if (!response.ok || !payload.folio || !payload.quote || !payload.mockup || !payload.agentPersona) {
-        setQuoteError(payload.error || 'No se pudo generar la propuesta técnica en este momento.');
+        setQuoteError(
+          payload.error ||
+            (response.status === 504
+              ? 'El servidor tardó demasiado en responder (504). Presiona Reintentar.'
+              : 'No se pudo generar la propuesta técnica en este momento.'),
+        );
         return;
       }
 
       setQuoteData(payload as QuotePayload);
-    } catch {
-      setQuoteError('Error de conexión al generar la propuesta. Intenta nuevamente.');
+    } catch (err) {
+      if (controller.signal.aborted) {
+        if (controller.signal.reason === 'timeout') {
+          setQuoteError(
+            'La conexión tardó demasiado o se interrumpió el Wi-Fi. Tus respuestas siguen guardadas; presiona Reintentar.',
+          );
+        }
+      } else {
+        const msg = err instanceof Error ? err.message : '';
+        setQuoteError(
+          msg
+            ? `Error de conexión al generar la propuesta (${msg}). Intenta nuevamente.`
+            : 'Error de conexión al generar la propuesta. Intenta nuevamente.',
+        );
+      }
     } finally {
-      setGeneratingQuote(false);
+      window.clearTimeout(timeoutId);
+      if (quoteAbortRef.current === controller) {
+        quoteAbortRef.current = null;
+        setGeneratingQuote(false);
+      }
     }
   };
 
@@ -916,9 +963,18 @@ export function LivePortalStudio() {
           ))}
 
           {generatingQuote && (
-            <div className="flex items-center gap-2.5 pt-2 text-xs sm:text-sm text-[#9A6B26] dark:text-[#C5A059]">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Generando propuesta técnica, arquitectura y portal con Gemini...</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs sm:text-sm text-[#9A6B26] dark:text-[#C5A059]">
+              <div className="flex items-center gap-2.5">
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                <span>Generando propuesta técnica, arquitectura y portal con Gemini...</span>
+              </div>
+              <button
+                type="button"
+                onClick={cancelQuoteRequest}
+                className="text-xs font-medium underline underline-offset-4 text-[#6B6257] dark:text-[#A39B8E] hover:text-[#1C1917] dark:hover:text-[#F5EFE6]"
+              >
+                Detener espera
+              </button>
             </div>
           )}
         </div>
